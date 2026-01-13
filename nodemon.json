@@ -1,0 +1,15 @@
+{
+  "watch": ["vite.config.ts", "package.json"],
+  "ext": "ts,json",
+  "ignore": ["node_modules", "dist", "src"],
+  "exec": "pnpm dev",
+  "delay": "1000",
+  "restartable": "rs",
+  "events": {
+    "restart": "echo '\n🔄 Restarting dev server...\n'",
+    "crash": "echo '\n❌ Dev server crashed! Restarting in 2s...\n'"
+  },
+  "env": {
+    "NODE_ENV": "development"
+  }
+}

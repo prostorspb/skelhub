@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NodePrint v2.0 - UI Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; }
+
+        .draggable {
+            cursor: move;
+            user-select: none;
+            transition: box-shadow 0.2s, transform 0.1s;
+        }
+        .draggable:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        .draggable.dragging {
+            opacity: 0.9;
+            transform: scale(1.02);
+            z-index: 1000 !important;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .resize-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #3b82f6;
+            border-radius: 2px;
+            cursor: se-resize;
+            right: -6px;
+            bottom: -6px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .draggable:hover .resize-handle {
+            opacity: 1;
+        }
+
+        .panel-content {
+            pointer-events: none;
+        }
+        .panel-content * {
+            pointer-events: auto;
+        }
+
+        #canvas {
+            background-image:
+                linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .module-tab.active {
+            background: #1e293b;
+            color: white;
+        }
+
+        .tool-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .section-header {
+            cursor: pointer;
+        }
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .section-content.open {
+            max-height: 1000px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 overflow-hidden">
+
+    <!-- CONTROL PANEL -->
+    <div id="controls" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-white rounded-2xl shadow-xl p-2 flex gap-2 items-center">
+        <span class="text-xs font-bold text-slate-400 px-2">PROTOTYPE</span>
+        <button onclick="resetLayout()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold">Reset</button>
+        <button onclick="saveLayout()" class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs font-bold">Save Layout</button>
+        <button onclick="exportLayout()" class="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-bold">Export JSON</button>
+        <div class="h-6 w-px bg-slate-200"></div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-500">
+            <input type="checkbox" id="snapGrid" checked class="rounded"> Snap to Grid
+        </label>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-500">
+            <input type="checkbox" id="showGuides" checked class="rounded"> Show Guides
+        </label>
+    </div>
+
+    <!-- CANVAS -->
+    <div id="canvas" class="w-full h-screen relative overflow-hidden">
+
+        <!-- ============ HEADER ============ -->
+        <div id="header" class="draggable absolute bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-1 flex items-center gap-2"
+             style="left: 24px; top: 24px; width: auto; height: 48px;" data-panel="header">
+            <div class="resize-handle"></div>
+
+            <!-- Logo -->
+            <div class="px-4 flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-sm font-black text-slate-800 uppercase tracking-tight">NodePrint</div>
+                    <div class="text-[8px] font-bold text-slate-400 uppercase -mt-0.5">v2.0 Prototype</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ MODULE TABS ============ -->
+        <div id="modules" class="draggable absolute bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-1 flex"
+             style="left: 200px; top: 24px;" data-panel="modules">
+            <div class="resize-handle"></div>
+
+            <button class="module-tab active px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all" data-module="frame">Frame</button>
+            <button class="module-tab px-4 py-2 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:bg-slate-100 transition-all" data-module="rods">Rods</button>
+            <button class="module-tab px-4 py-2 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:bg-slate-100 transition-all" data-module="connectors">Connectors</button>
+            <button class="module-tab px-4 py-2 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:bg-slate-100 transition-all" data-module="panels">Panels</button>
+            <button class="module-tab px-4 py-2 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:bg-slate-100 transition-all" data-module="export">Export</button>
+        </div>
+
+        <!-- ============ USER MENU ============ -->
+        <div id="user-menu" class="draggable absolute bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-1 flex items-center gap-2"
+             style="right: 24px; top: 24px;" data-panel="user-menu">
+            <div class="resize-handle"></div>
+
+            <button class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 hover:bg-blue-50 hover:text-blue-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </button>
+            <button class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-[10px] font-black text-slate-500 hover:bg-blue-50 hover:text-blue-500">EN</button>
+            <div class="flex items-center gap-2 pl-2 pr-3 py-1 hover:bg-slate-50 rounded-xl cursor-pointer">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg"></div>
+                <div class="text-left">
+                    <div class="text-[10px] font-black text-slate-700">User</div>
+                    <div class="text-[8px] font-bold text-slate-400">PRO</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ TOOLBAR ============ -->
+        <div id="toolbar" class="draggable absolute bg-white/95 backdrop-blur rounded-[28px] shadow-xl border border-slate-200 p-2.5 flex flex-col gap-2"
+             style="left: 24px; top: 50%; transform: translateY(-50%);" data-panel="toolbar">
+            <div class="resize-handle"></div>
+
+            <button class="tool-btn active p-4 rounded-[20px] transition-all group relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                <span class="absolute left-full ml-3 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg opacity-0 group-hover:opacity-100 whitespace-nowrap">Select</span>
+            </button>
+            <button class="tool-btn p-4 rounded-[20px] hover:bg-slate-100 text-slate-500 transition-all group relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                <span class="absolute left-full ml-3 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg opacity-0 group-hover:opacity-100 whitespace-nowrap">Draw</span>
+            </button>
+            <button class="tool-btn p-4 rounded-[20px] hover:bg-slate-100 text-slate-500 transition-all group relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                <span class="absolute left-full ml-3 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg opacity-0 group-hover:opacity-100 whitespace-nowrap">Delete</span>
+            </button>
+            <div class="h-px bg-slate-200 mx-2"></div>
+            <button class="tool-btn p-4 rounded-[20px] hover:bg-slate-100 text-slate-400 transition-all group relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                <span class="absolute left-full ml-3 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg opacity-0 group-hover:opacity-100 whitespace-nowrap">Undo</span>
+            </button>
+        </div>
+
+        <!-- ============ VIEW CONTROLS ============ -->
+        <div id="view-controls" class="draggable absolute bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-2 flex flex-col gap-1.5"
+             style="left: 24px; bottom: 100px;" data-panel="view-controls">
+            <div class="resize-handle"></div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+                <button class="text-[10px] px-3 py-2 hover:bg-blue-500 hover:text-white bg-slate-50 rounded-xl border border-slate-100 font-black transition-all">TOP</button>
+                <button class="text-[10px] px-3 py-2 hover:bg-blue-500 hover:text-white bg-slate-50 rounded-xl border border-slate-100 font-black transition-all">FRONT</button>
+                <button class="text-[10px] px-3 py-2 hover:bg-blue-500 hover:text-white bg-slate-50 rounded-xl border border-slate-100 font-black transition-all">RIGHT</button>
+                <button class="text-[10px] px-3 py-2 hover:bg-blue-500 hover:text-white bg-blue-500 text-white rounded-xl border border-blue-500 font-black transition-all">ISO</button>
+            </div>
+        </div>
+
+        <!-- ============ 3D VIEWPORT PLACEHOLDER ============ -->
+        <div id="viewport" class="draggable absolute bg-gradient-to-br from-slate-50 to-slate-100 rounded-3xl shadow-inner border-2 border-dashed border-slate-200 flex items-center justify-center"
+             style="left: 100px; top: 90px; width: calc(100% - 450px); height: calc(100% - 120px);" data-panel="viewport">
+            <div class="resize-handle"></div>
+
+            <div class="text-center">
+                <div class="w-24 h-24 mx-auto mb-4 bg-slate-200 rounded-2xl flex items-center justify-center">
+                    <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path>
+                    </svg>
+                </div>
+                <div class="text-sm font-black text-slate-400 uppercase tracking-widest">3D Viewport</div>
+                <div class="text-xs text-slate-300 mt-1">Three.js Canvas</div>
+            </div>
+        </div>
+
+        <!-- ============ INSPECTOR SIDEBAR ============ -->
+        <div id="inspector" class="draggable absolute bg-white/95 backdrop-blur rounded-[32px] shadow-xl border border-slate-200 flex flex-col overflow-hidden"
+             style="right: 24px; top: 90px; width: 320px; height: calc(100% - 120px);" data-panel="inspector">
+            <div class="resize-handle"></div>
+
+            <!-- Header -->
+            <div class="flex-none p-5 border-b border-slate-100">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-black text-slate-800 flex items-center gap-2 uppercase">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        Inspector
+                    </h2>
+                    <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-1 rounded-full font-bold">Node</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+
+                <!-- Selection Info -->
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"></circle></svg>
+                        </div>
+                        <div>
+                            <div class="text-sm font-black text-slate-800">Node: apex</div>
+                            <div class="text-[10px] text-slate-400 font-mono">[0, 80, 0]</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Connector Section -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="section-header p-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition-colors" onclick="toggleSection(this)">
+                        <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                            Connector
+                        </h3>
+                        <svg class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="section-content open p-4 border-t border-slate-100 space-y-4">
+                        <!-- Core Shape -->
+                        <div>
+                            <label class="text-[9px] font-bold text-slate-400 uppercase block mb-2">Core Shape</label>
+                            <div class="flex gap-2">
+                                <button class="flex-1 py-2 rounded-xl bg-blue-500 text-white text-[10px] font-bold">Sphere</button>
+                                <button class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200">Cube</button>
+                                <button class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200">Hex</button>
+                            </div>
+                        </div>
+                        <!-- Core Size -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-[9px] font-bold text-slate-400 uppercase">Core Size</label>
+                                <span class="text-[9px] font-mono text-blue-500">15 mm</span>
+                            </div>
+                            <input type="range" min="5" max="50" value="15" class="w-full h-1.5 bg-slate-100 rounded-full appearance-none cursor-pointer accent-blue-500">
+                        </div>
+                        <!-- Tolerance -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-[9px] font-bold text-slate-400 uppercase">Tolerance</label>
+                                <span class="text-[9px] font-mono text-slate-400">0.2 mm</span>
+                            </div>
+                            <input type="range" min="0" max="1" step="0.05" value="0.2" class="w-full h-1.5 bg-slate-100 rounded-full appearance-none cursor-pointer accent-slate-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ports Section -->
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="section-header p-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition-colors" onclick="toggleSection(this)">
+                        <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Ports (4)
+                        </h3>
+                        <svg class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="section-content p-4 border-t border-slate-100 space-y-2">
+                        <!-- Port Items -->
+                        <div class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl hover:bg-slate-100 cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                            <span class="text-[10px] font-bold text-slate-600 flex-1">Port 1 → n1</span>
+                            <span class="text-[8px] font-mono text-slate-400">sleeve</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl hover:bg-slate-100 cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                            <span class="text-[10px] font-bold text-slate-600 flex-1">Port 2 → n2</span>
+                            <span class="text-[8px] font-mono text-slate-400">peg</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl hover:bg-slate-100 cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                            <span class="text-[10px] font-bold text-slate-600 flex-1">Port 3 → n3</span>
+                            <span class="text-[8px] font-mono text-slate-400">peg</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl hover:bg-slate-100 cursor-pointer">
+                            <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                            <span class="text-[10px] font-bold text-slate-600 flex-1">Port 4 → n4</span>
+                            <span class="text-[8px] font-mono text-slate-400">peg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Design Section -->
+                <div class="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-2xl overflow-hidden">
+                    <div class="section-header p-4 flex items-center justify-between hover:bg-purple-100/50 transition-colors" onclick="toggleSection(this)">
+                        <h3 class="text-[10px] font-black text-purple-600 uppercase tracking-widest flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                            AI Design Studio
+                        </h3>
+                        <svg class="w-4 h-4 text-purple-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                    <div class="section-content p-4 border-t border-purple-100 space-y-3">
+                        <textarea placeholder="Describe custom shape (e.g. 'Voronoi cage')" class="w-full bg-white border border-purple-200 rounded-xl p-3 text-xs outline-none focus:ring-2 ring-purple-300 min-h-[60px] resize-none"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button class="py-2 rounded-xl bg-slate-800 text-white text-[9px] font-black uppercase hover:bg-slate-700">Strict</button>
+                            <button class="py-2 rounded-xl bg-purple-500 text-white text-[9px] font-black uppercase hover:bg-purple-600 shadow-lg shadow-purple-200">Organic</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Actions -->
+                <div class="bg-slate-900 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Quick Export</h3>
+                    <button class="w-full flex items-center justify-between p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-all">
+                        <span class="text-[10px] font-black uppercase">Download SCAD</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl transition-all">
+                        <span class="text-[10px] font-black uppercase">Download STL</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ============ STATS BAR ============ -->
+        <div id="stats-bar" class="draggable absolute bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-3 flex items-center gap-4"
+             style="left: 100px; bottom: 24px;" data-panel="stats-bar">
+            <div class="resize-handle"></div>
+
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4"></circle></svg>
+                </div>
+                <div>
+                    <div class="text-sm font-black text-slate-800">5</div>
+                    <div class="text-[8px] font-bold text-slate-400 uppercase">Nodes</div>
+                </div>
+            </div>
+            <div class="h-6 w-px bg-slate-200"></div>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <div>
+                    <div class="text-sm font-black text-slate-800">8</div>
+                    <div class="text-[8px] font-bold text-slate-400 uppercase">Edges</div>
+                </div>
+            </div>
+            <div class="h-6 w-px bg-slate-200"></div>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                </div>
+                <div>
+                    <div class="text-sm font-black text-slate-800">5</div>
+                    <div class="text-[8px] font-bold text-slate-400 uppercase">Connectors</div>
+                </div>
+            </div>
+            <div class="h-6 w-px bg-slate-200"></div>
+            <div class="text-[10px] font-mono text-slate-400">
+                100 x 80 x 100 mm
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============ DRAG & DROP SYSTEM ============
+
+        let activeElement = null;
+        let initialX, initialY;
+        let xOffset = 0, yOffset = 0;
+        let isResizing = false;
+
+        const GRID_SIZE = 20;
+        const STORAGE_KEY = 'nodeprint_prototype_layout';
+
+        function snapToGrid(value) {
+            if (!document.getElementById('snapGrid').checked) return value;
+            return Math.round(value / GRID_SIZE) * GRID_SIZE;
+        }
+
+        document.querySelectorAll('.draggable').forEach(el => {
+            el.addEventListener('mousedown', dragStart);
+            el.addEventListener('touchstart', dragStart, { passive: false });
+
+            const handle = el.querySelector('.resize-handle');
+            if (handle) {
+                handle.addEventListener('mousedown', resizeStart);
+                handle.addEventListener('touchstart', resizeStart, { passive: false });
+            }
+        });
+
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('mouseup', dragEnd);
+        document.addEventListener('touchend', dragEnd);
+
+        function dragStart(e) {
+            if (e.target.classList.contains('resize-handle')) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+
+            activeElement = e.currentTarget;
+            activeElement.classList.add('dragging');
+
+            const rect = activeElement.getBoundingClientRect();
+
+            if (e.type === 'touchstart') {
+                initialX = e.touches[0].clientX - rect.left;
+                initialY = e.touches[0].clientY - rect.top;
+            } else {
+                initialX = e.clientX - rect.left;
+                initialY = e.clientY - rect.top;
+            }
+
+            e.preventDefault();
+        }
+
+        function drag(e) {
+            if (!activeElement) return;
+
+            e.preventDefault();
+
+            let clientX, clientY;
+            if (e.type === 'touchmove') {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            if (isResizing) {
+                const rect = activeElement.getBoundingClientRect();
+                const newWidth = snapToGrid(clientX - rect.left);
+                const newHeight = snapToGrid(clientY - rect.top);
+                activeElement.style.width = Math.max(100, newWidth) + 'px';
+                activeElement.style.height = Math.max(50, newHeight) + 'px';
+            } else {
+                const newX = snapToGrid(clientX - initialX);
+                const newY = snapToGrid(clientY - initialY);
+
+                activeElement.style.left = newX + 'px';
+                activeElement.style.top = newY + 'px';
+                activeElement.style.right = 'auto';
+                activeElement.style.bottom = 'auto';
+                activeElement.style.transform = 'none';
+            }
+        }
+
+        function dragEnd(e) {
+            if (activeElement) {
+                activeElement.classList.remove('dragging');
+                activeElement = null;
+                isResizing = false;
+            }
+        }
+
+        function resizeStart(e) {
+            activeElement = e.target.parentElement;
+            activeElement.classList.add('dragging');
+            isResizing = true;
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // ============ SECTION TOGGLE ============
+
+        function toggleSection(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('svg:last-child');
+            content.classList.toggle('open');
+            if (content.classList.contains('open')) {
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // ============ MODULE TABS ============
+
+        document.querySelectorAll('.module-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.module-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // ============ TOOL BUTTONS ============
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // ============ LAYOUT SAVE/LOAD ============
+
+        function getLayout() {
+            const layout = {};
+            document.querySelectorAll('.draggable').forEach(el => {
+                const id = el.id;
+                layout[id] = {
+                    left: el.style.left,
+                    top: el.style.top,
+                    right: el.style.right,
+                    bottom: el.style.bottom,
+                    width: el.style.width,
+                    height: el.style.height,
+                    transform: el.style.transform
+                };
+            });
+            return layout;
+        }
+
+        function applyLayout(layout) {
+            Object.keys(layout).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    Object.assign(el.style, layout[id]);
+                }
+            });
+        }
+
+        function saveLayout() {
+            const layout = getLayout();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+            alert('Layout saved!');
+        }
+
+        function resetLayout() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        function exportLayout() {
+            const layout = getLayout();
+            const blob = new Blob([JSON.stringify(layout, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nodeprint_layout.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Load saved layout on startup
+        const savedLayout = localStorage.getItem(STORAGE_KEY);
+        if (savedLayout) {
+            try {
+                applyLayout(JSON.parse(savedLayout));
+            } catch (e) {
+                console.error('Failed to load layout', e);
+            }
+        }
+    </script>
+</body>
+</html>

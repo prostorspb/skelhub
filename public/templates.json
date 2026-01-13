@@ -1,0 +1,182 @@
+{
+  "connectors": [
+    {
+      "id": "simple",
+      "name": "Simple",
+      "nameRu": "Простой",
+      "icon": "⚪",
+      "config": {
+        "style": "sphere",
+        "coreSize": 12,
+        "tolerance": 0.2
+      }
+    },
+    {
+      "id": "robust",
+      "name": "Robust",
+      "nameRu": "Прочный",
+      "icon": "🔵",
+      "config": {
+        "style": "sphere",
+        "coreSize": 16,
+        "tolerance": 0.15
+      }
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "nameRu": "Минимальный",
+      "icon": "⚫",
+      "config": {
+        "style": "sphere",
+        "coreSize": 8,
+        "tolerance": 0.25
+      }
+    },
+    {
+      "id": "cube",
+      "name": "Cube",
+      "nameRu": "Куб",
+      "icon": "🟦",
+      "config": {
+        "style": "cube",
+        "coreSize": 14,
+        "tolerance": 0.2
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "straw",
+      "name": "Straw",
+      "nameRu": "Соломинка",
+      "icon": "🥤",
+      "config": {
+        "name": "Drinking Straw",
+        "outer_diameter": 6,
+        "shape": "round",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "pencil",
+      "name": "Pencil",
+      "nameRu": "Карандаш",
+      "icon": "✏️",
+      "config": {
+        "name": "Pencil",
+        "outer_diameter": 7,
+        "shape": "polygon",
+        "sides": 6,
+        "color": "#fbbf24"
+      }
+    },
+    {
+      "id": "dowel-6",
+      "name": "Dowel 6mm",
+      "nameRu": "Шкант 6мм",
+      "icon": "🪵",
+      "config": {
+        "name": "Wood Dowel 6mm",
+        "outer_diameter": 6,
+        "shape": "round",
+        "color": "#d4a373"
+      }
+    },
+    {
+      "id": "dowel-8",
+      "name": "Dowel 8mm",
+      "nameRu": "Шкант 8мм",
+      "icon": "🪵",
+      "config": {
+        "name": "Wood Dowel 8mm",
+        "outer_diameter": 8,
+        "shape": "round",
+        "color": "#bc6c25"
+      }
+    },
+    {
+      "id": "carbon-3",
+      "name": "Carbon 3mm",
+      "nameRu": "Карбон 3мм",
+      "icon": "⚫",
+      "config": {
+        "name": "Carbon Rod 3mm",
+        "outer_diameter": 3,
+        "shape": "round",
+        "color": "#1e293b"
+      }
+    },
+    {
+      "id": "aluminum-6",
+      "name": "Alu Tube 6mm",
+      "nameRu": "Алю труба 6мм",
+      "icon": "🔩",
+      "config": {
+        "name": "Aluminum Tube 6mm",
+        "outer_diameter": 6,
+        "inner_diameter": 4,
+        "shape": "round",
+        "color": "#94a3b8"
+      }
+    }
+  ],
+  "panels": [
+    {
+      "id": "thin",
+      "name": "Thin",
+      "nameRu": "Тонкая",
+      "icon": "📄",
+      "config": {
+        "thickness": 1,
+        "offset": 0,
+        "material": {
+          "type": "sheet",
+          "color": "#f8fafc"
+        }
+      }
+    },
+    {
+      "id": "standard",
+      "name": "Standard",
+      "nameRu": "Стандарт",
+      "icon": "📋",
+      "config": {
+        "thickness": 3,
+        "offset": 0,
+        "material": {
+          "type": "printed",
+          "color": "#64748b"
+        }
+      }
+    },
+    {
+      "id": "thick",
+      "name": "Thick",
+      "nameRu": "Толстая",
+      "icon": "📦",
+      "config": {
+        "thickness": 5,
+        "offset": 0,
+        "material": {
+          "type": "laser_cut",
+          "color": "#d4a373"
+        }
+      }
+    },
+    {
+      "id": "inset",
+      "name": "Inset",
+      "nameRu": "Вложенная",
+      "icon": "🔲",
+      "config": {
+        "thickness": 3,
+        "offset": -5,
+        "material": {
+          "type": "printed",
+          "color": "#3b82f6"
+        }
+      }
+    }
+  ]
+}
