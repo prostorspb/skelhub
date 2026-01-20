@@ -1,0 +1,154 @@
+# Video Generation Workflow
+# Generates tutorial videos from YAML scenarios
+
+name: Generate Tutorial Videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 'Scenario to generate (leave empty for all)'
+        required: false
+        default: ''
+      quality:
+        description: 'Video quality'
+        type: choice
+        options:
+          - low
+          - medium
+          - high
+        default: 'medium'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/e2e/scenarios/examples/**'
+
+concurrency:
+  group: videos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-videos:
+    name: Generate Videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install FFmpeg (for video processing)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Build application
+        run: pnpm build
+        env:
+          VITE_ENABLE_TEST_BRIDGE: 'true'
+
+      - name: Start preview server
+        run: |
+          pnpm preview &
+          sleep 5
+        env:
+          PORT: 4173
+
+      - name: Generate videos
+        run: |
+          if [ -n "${{ github.event.inputs.scenario }}" ]; then
+            node scripts/generate-video.mjs "${{ github.event.inputs.scenario }}" \
+              --quality ${{ github.event.inputs.quality || 'medium' }} \
+              --verbose
+          else
+            node scripts/generate-video.mjs --all \
+              --quality ${{ github.event.inputs.quality || 'medium' }} \
+              --verbose
+          fi
+        env:
+          BASE_URL: http://localhost:4173
+          CI: true
+
+      - name: List generated videos
+        run: |
+          echo "Generated videos:"
+          ls -lh test-results/videos/ || echo "No videos found"
+
+      - name: Upload videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutorial-videos
+          path: |
+            test-results/videos/*.webm
+            test-results/videos/*.json
+          retention-days: 30
+
+      - name: Create release with videos
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: videos-${{ github.run_number }}
+          name: Tutorial Videos (Build ${{ github.run_number }})
+          body: |
+            Automatically generated tutorial videos.
+
+            **Scenarios included:**
+            - First Edge Tutorial
+            - Triangle Structure
+            - Cube Structure
+            - Undo/Redo Operations
+            - Tools and Planes
+            - Quick Start Video
+          files: |
+            test-results/videos/*.webm
+          draft: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  convert-to-mp4:
+    name: Convert to MP4
+    runs-on: ubuntu-latest
+    needs: generate-videos
+    if: github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Download videos
+        uses: actions/download-artifact@v4
+        with:
+          name: tutorial-videos
+          path: videos/
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Convert WebM to MP4
+        run: |
+          mkdir -p mp4-videos
+          for file in videos/*.webm; do
+            if [ -f "$file" ]; then
+              filename=$(basename "$file" .webm)
+              ffmpeg -i "$file" -c:v libx264 -preset medium -crf 23 -c:a aac -b:a 128k "mp4-videos/${filename}.mp4"
+            fi
+          done
+
+      - name: Upload MP4 videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutorial-videos-mp4
+          path: mp4-videos/*.mp4
+          retention-days: 30

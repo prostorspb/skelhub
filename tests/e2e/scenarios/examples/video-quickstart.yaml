@@ -1,0 +1,202 @@
+# NodePrint Quick Start Video Tutorial
+# Optimized for video generation with clear narration and pacing
+
+meta:
+  name: NodePrint Quick Start
+  description: Learn the basics of NodePrint in 2 minutes
+  author: NodePrint Team
+  version: "1.0"
+  tags: [video, tutorial, quickstart, beginner]
+  duration: 120
+  language: en
+
+setup:
+  view: iso
+  tool: select
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  # === INTRODUCTION ===
+  - action: narrate
+    text: Welcome to NodePrint - the 3D frame designer for physical structures!
+    duration: 4000
+    position: center
+
+  - action: wait
+    ms: 500
+
+  - action: narrate
+    text: In this tutorial, you'll learn to create your first 3D structure.
+    duration: 3000
+
+  # === TOOL INTRODUCTION ===
+  - action: narrate
+    text: First, let's select the Draw tool to create nodes and edges.
+    duration: 3000
+
+  - action: setTool
+    tool: draw
+    delay: 800
+
+  - action: narrate
+    text: The Draw tool is now active. Notice the XZ plane indicator - this is your working surface.
+    duration: 4000
+
+  # === CREATE FIRST NODE ===
+  - action: narrate
+    text: Click anywhere to place your first node.
+    duration: 2500
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: n1
+    delay: 1000
+    description: Place first node at origin
+
+  - action: narrate
+    text: Great! You've created your first node - a connection point for rods.
+    duration: 3000
+
+  # === CREATE SECOND NODE ===
+  - action: narrate
+    text: Now add a second node to the right.
+    duration: 2000
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: n2
+    delay: 1000
+    description: Place second node
+
+  # === CONNECT WITH EDGE ===
+  - action: narrate
+    text: Let's connect them with a rod (called an edge).
+    duration: 2500
+
+  - action: addEdge
+    from: $n1
+    to: $n2
+    profileId: skewer_4
+    as: e1
+    delay: 1000
+
+  - action: narrate
+    text: The blue line represents a 4mm bamboo skewer rod.
+    duration: 3000
+
+  # === BUILD A TRIANGLE ===
+  - action: narrate
+    text: Let's add a third node to form a triangle - a very strong shape!
+    duration: 3000
+
+  - action: addNode
+    position: [50, 0, 87]
+    as: n3
+    delay: 800
+
+  - action: addEdge
+    from: $n2
+    to: $n3
+    profileId: skewer_4
+    delay: 600
+
+  - action: addEdge
+    from: $n3
+    to: $n1
+    profileId: skewer_4
+    delay: 600
+
+  - action: narrate
+    text: Excellent! You've created a triangular frame.
+    duration: 2500
+
+  # === CHANGE VIEWS ===
+  - action: narrate
+    text: Use view buttons to see your structure from different angles.
+    duration: 3000
+
+  - action: setView
+    view: top
+    delay: 1200
+
+  - action: narrate
+    text: Top view - looking down at your structure.
+    duration: 2000
+
+  - action: setView
+    view: front
+    delay: 1200
+
+  - action: narrate
+    text: Front view - from the front.
+    duration: 2000
+
+  - action: setView
+    view: iso
+    delay: 1000
+
+  - action: narrate
+    text: Isometric view - the 3D perspective.
+    duration: 2000
+
+  # === SELECTION ===
+  - action: narrate
+    text: Switch to Select tool to modify your structure.
+    duration: 2500
+
+  - action: setTool
+    tool: select
+    delay: 800
+
+  - action: selectNode
+    id: $n3
+    delay: 800
+
+  - action: narrate
+    text: Click nodes or edges to select them. Selected items can be moved or deleted.
+    duration: 4000
+
+  - action: clearSelection
+    delay: 500
+
+  # === UNDO ===
+  - action: narrate
+    text: Made a mistake? Use Undo to go back.
+    duration: 2500
+
+  - action: undo
+    delay: 800
+
+  - action: narrate
+    text: One edge removed. Undo works for any action!
+    duration: 2500
+
+  - action: redo
+    delay: 800
+
+  - action: narrate
+    text: And Redo brings it back.
+    duration: 2000
+
+  # === CONCLUSION ===
+  - action: narrate
+    text: That's the basics of NodePrint!
+    duration: 2500
+    position: center
+
+  - action: narrate
+    text: Create nodes, connect them with edges, and build amazing 3D structures.
+    duration: 4000
+    position: center
+
+  - action: narrate
+    text: Export your design to get a printable connector and rod cut list.
+    duration: 4000
+    position: center
+
+  - action: wait
+    ms: 1000
+
+  - action: log
+    message: Quick Start video scenario completed

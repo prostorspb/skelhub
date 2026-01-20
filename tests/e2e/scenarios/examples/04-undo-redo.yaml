@@ -1,0 +1,148 @@
+# Undo/Redo Operations
+# Demonstrates undo and redo functionality
+
+meta:
+  name: Undo and Redo
+  description: Learn how to undo and redo operations in NodePrint
+  author: NodePrint
+  version: "1.0"
+  tags: [tutorial, editing, undo, redo]
+  duration: 60
+  language: en
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+
+steps:
+  - action: narrate
+    text: Let's learn how to undo and redo your actions.
+    duration: 3000
+
+  # Create some nodes
+  - action: narrate
+    text: First, create three nodes.
+    duration: 2000
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: n1
+    screenshot: undo-step1
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: n2
+    screenshot: undo-step2
+
+  - action: addNode
+    position: [50, 0, 100]
+    as: n3
+    screenshot: undo-step3
+
+  - action: assertNodeCount
+    expected: 3
+
+  # Undo one step
+  - action: narrate
+    text: Now press Undo (Ctrl+Z) to remove the last node.
+    duration: 2000
+
+  - action: undo
+    screenshot: undo-after1
+
+  - action: waitIdle
+
+  - action: assertNodeCount
+    expected: 2
+
+  # Undo another step
+  - action: narrate
+    text: Undo again to remove another node.
+    duration: 2000
+
+  - action: undo
+    screenshot: undo-after2
+
+  - action: waitIdle
+
+  - action: assertNodeCount
+    expected: 1
+
+  # Redo
+  - action: narrate
+    text: Now use Redo (Ctrl+Shift+Z) to bring back the nodes.
+    duration: 2000
+
+  - action: redo
+    screenshot: redo-after1
+
+  - action: waitIdle
+
+  - action: assertNodeCount
+    expected: 2
+
+  - action: redo
+    screenshot: redo-after2
+
+  - action: waitIdle
+
+  - action: assertNodeCount
+    expected: 3
+
+  # Create edges
+  - action: narrate
+    text: Let's add edges and test undo on those too.
+    duration: 2000
+
+  - action: addEdge
+    from: $n1
+    to: $n2
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n2
+    to: $n3
+    profileId: skewer_4
+
+  - action: assertEdgeCount
+    expected: 2
+
+  - action: log
+    message: Edges created
+
+  # Undo edges
+  - action: narrate
+    text: Undo removes edges just like nodes.
+    duration: 2000
+
+  - action: undo
+
+  - action: waitIdle
+
+  - action: assertEdgeCount
+    expected: 1
+
+  - action: undo
+
+  - action: waitIdle
+
+  - action: assertEdgeCount
+    expected: 0
+
+  # Redo edges
+  - action: redo
+
+  - action: redo
+
+  - action: waitIdle
+
+  - action: assertEdgeCount
+    expected: 2
+
+  - action: narrate
+    text: Great! You now know how to undo and redo any action.
+    duration: 3000
+
+  - action: log
+    message: Undo/Redo scenario completed

@@ -1,0 +1,108 @@
+# Rod Profiles Test
+# Tests different rod profiles for edges
+
+meta:
+  name: Rod Profiles Test
+  description: Create edges with different rod profiles
+  tags: [e2e, profiles, rods]
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  - action: log
+    message: Testing different rod profiles
+
+  # Create nodes for multiple edges
+  - action: addNode
+    position: [0, 0, 0]
+    as: center
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: n1
+
+  - action: addNode
+    position: [0, 0, 100]
+    as: n2
+
+  - action: addNode
+    position: [-100, 0, 0]
+    as: n3
+
+  - action: addNode
+    position: [0, 0, -100]
+    as: n4
+
+  - action: assertNodeCount
+    expected: 5
+
+  # === Test skewer_4 profile ===
+  - action: log
+    message: Testing skewer_4 (4mm bamboo skewers)
+
+  - action: addEdge
+    from: $center
+    to: $n1
+    profileId: skewer_4
+    as: e1
+
+  - action: waitRender
+
+  # === Test straw_6 profile ===
+  - action: log
+    message: Testing straw_6 (6mm plastic straws)
+
+  - action: addEdge
+    from: $center
+    to: $n2
+    profileId: straw_6
+    as: e2
+
+  - action: waitRender
+
+  # === Test dowel_10 profile ===
+  - action: log
+    message: Testing dowel_10 (10mm wooden dowels)
+
+  - action: addEdge
+    from: $center
+    to: $n3
+    profileId: dowel_10
+    as: e3
+
+  - action: waitRender
+
+  # === Test carbon_6 profile ===
+  - action: log
+    message: Testing carbon_6 (6mm carbon fiber)
+
+  - action: addEdge
+    from: $center
+    to: $n4
+    profileId: carbon_6
+    as: e4
+
+  - action: waitRender
+
+  - action: assertEdgeCount
+    expected: 4
+
+  # View from different angles to see profile differences
+  - action: setView
+    view: top
+    delay: 500
+
+  - action: setView
+    view: front
+    delay: 500
+
+  - action: setView
+    view: iso
+    delay: 500
+
+  - action: log
+    message: Profile tests completed - 4 different profiles used

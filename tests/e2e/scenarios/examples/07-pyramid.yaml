@@ -1,0 +1,110 @@
+# Pyramid Structure
+# Creates a 4-sided pyramid (tetrahedron base + apex)
+
+meta:
+  name: Pyramid Structure
+  description: Build a pyramid with square base and apex
+  tags: [e2e, structure, pyramid]
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  - action: log
+    message: Building pyramid structure
+
+  # Create square base (on XZ plane, Y=0)
+  - action: addNode
+    position: [0, 0, 0]
+    as: base1
+    description: Base corner 1
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: base2
+    description: Base corner 2
+
+  - action: addNode
+    position: [100, 0, 100]
+    as: base3
+    description: Base corner 3
+
+  - action: addNode
+    position: [0, 0, 100]
+    as: base4
+    description: Base corner 4
+
+  # Create apex (centered above base)
+  - action: addNode
+    position: [50, 80, 50]
+    as: apex
+    description: Pyramid apex
+
+  - action: assertNodeCount
+    expected: 5
+
+  # Connect base edges
+  - action: addEdge
+    from: $base1
+    to: $base2
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $base2
+    to: $base3
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $base3
+    to: $base4
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $base4
+    to: $base1
+    profileId: skewer_4
+
+  # Connect apex to all base corners
+  - action: addEdge
+    from: $apex
+    to: $base1
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $apex
+    to: $base2
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $apex
+    to: $base3
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $apex
+    to: $base4
+    profileId: skewer_4
+
+  - action: assertEdgeCount
+    expected: 8
+
+  - action: waitIdle
+
+  # Verify structure from different views
+  - action: setView
+    view: top
+    delay: 500
+
+  - action: setView
+    view: front
+    delay: 500
+
+  - action: setView
+    view: iso
+    delay: 500
+
+  - action: log
+    message: Pyramid structure completed

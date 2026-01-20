@@ -1,0 +1,170 @@
+# Tools and Draw Planes
+# Demonstrates switching tools and draw planes
+
+meta:
+  name: Tools and Draw Planes
+  description: Learn how to use different tools and draw on different planes
+  author: NodePrint
+  version: "1.0"
+  tags: [tutorial, tools, planes, workflow]
+  duration: 60
+  language: en
+
+setup:
+  view: iso
+  tool: select
+  plane: XZ
+
+steps:
+  - action: narrate
+    text: Let's explore tools and draw planes in NodePrint.
+    duration: 3000
+
+  # Select tool
+  - action: narrate
+    text: The Select tool (V) is used to select and manipulate objects.
+    duration: 2000
+
+  - action: setTool
+    tool: select
+    screenshot: tool-select
+
+  - action: assertTool
+    tool: select
+
+  # Draw tool
+  - action: narrate
+    text: The Draw tool (D) creates nodes and edges.
+    duration: 2000
+
+  - action: setTool
+    tool: draw
+    screenshot: tool-draw
+
+  - action: assertTool
+    tool: draw
+
+  # Create nodes on XZ plane (floor)
+  - action: narrate
+    text: XZ plane is the floor plane - perfect for horizontal structures.
+    duration: 2000
+
+  - action: setPlane
+    plane: XZ
+    screenshot: plane-xz
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: xz1
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: xz2
+
+  - action: addEdge
+    from: $xz1
+    to: $xz2
+    profileId: skewer_4
+
+  - action: setView
+    view: top
+    delay: 500
+    screenshot: xz-edge-top
+
+  # Switch to XY plane (front wall)
+  - action: narrate
+    text: XY plane is the front wall - for vertical elements.
+    duration: 2000
+
+  - action: setPlane
+    plane: XY
+    screenshot: plane-xy
+
+  - action: setView
+    view: front
+    delay: 300
+
+  - action: addNode
+    position: [0, 50, 0]
+    as: xy1
+
+  - action: addNode
+    position: [100, 50, 0]
+    as: xy2
+
+  - action: addEdge
+    from: $xy1
+    to: $xy2
+    profileId: skewer_4
+
+  - action: setView
+    view: iso
+    screenshot: xy-edge-added
+
+  # Switch to YZ plane (side wall)
+  - action: narrate
+    text: YZ plane is the side wall - for depth structures.
+    duration: 2000
+
+  - action: setPlane
+    plane: YZ
+    screenshot: plane-yz
+
+  - action: setView
+    view: right
+    delay: 300
+
+  - action: addNode
+    position: [0, 0, 50]
+    as: yz1
+
+  - action: addNode
+    position: [0, 50, 50]
+    as: yz2
+
+  - action: addEdge
+    from: $yz1
+    to: $yz2
+    profileId: skewer_4
+
+  - action: setView
+    view: iso
+    screenshot: yz-edge-added
+
+  # Final view
+  - action: assertNodeCount
+    expected: 6
+
+  - action: assertEdgeCount
+    expected: 3
+
+  - action: setView
+    view: iso
+    screenshot: all-planes-result
+
+  - action: narrate
+    text: You've created edges on all three planes! This is the basis for 3D structures.
+    duration: 3000
+
+  # Move tool demo
+  - action: narrate
+    text: Use the Move tool (M) to reposition nodes.
+    duration: 2000
+
+  - action: setTool
+    tool: move
+    screenshot: tool-move
+
+  - action: assertTool
+    tool: move
+
+  # Back to select
+  - action: setTool
+    tool: select
+
+  - action: narrate
+    text: Great! You now understand tools and draw planes.
+    duration: 3000
+
+  - action: log
+    message: Tools and planes scenario completed

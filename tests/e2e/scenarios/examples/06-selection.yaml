@@ -1,0 +1,103 @@
+# Selection Operations
+# Tests node and edge selection, multi-select, and clear
+
+meta:
+  name: Selection Operations
+  description: Test selection of nodes and edges
+  tags: [e2e, selection, basic]
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  - action: log
+    message: Creating test structure
+
+  # Create a simple structure
+  - action: addNode
+    position: [0, 0, 0]
+    as: n1
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: n2
+
+  - action: addNode
+    position: [50, 0, 100]
+    as: n3
+
+  - action: addEdge
+    from: $n1
+    to: $n2
+    as: e1
+
+  - action: addEdge
+    from: $n2
+    to: $n3
+    as: e2
+
+  - action: waitIdle
+
+  # Switch to select tool
+  - action: setTool
+    tool: select
+
+  - action: assertTool
+    tool: select
+
+  # === Test node selection ===
+  - action: log
+    message: Testing node selection
+
+  - action: selectNode
+    id: $n1
+
+  - action: assertSelection
+    type: node
+    id: $n1
+
+  # Select different node
+  - action: selectNode
+    id: $n2
+
+  - action: assertSelection
+    type: node
+    id: $n2
+
+  # === Test edge selection ===
+  - action: log
+    message: Testing edge selection
+
+  - action: selectEdge
+    id: $e1
+
+  - action: assertSelection
+    type: edge
+    id: $e1
+
+  # === Test clear selection ===
+  - action: log
+    message: Testing clear selection
+
+  - action: clearSelection
+
+  - action: assertSelection
+    type: null
+
+  # === Test keyboard deselect ===
+  - action: selectNode
+    id: $n3
+
+  - action: assertSelection
+    type: node
+
+  - action: pressKey
+    key: Escape
+
+  - action: waitIdle
+
+  - action: log
+    message: Selection tests completed

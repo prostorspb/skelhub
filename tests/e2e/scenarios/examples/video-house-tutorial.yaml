@@ -1,0 +1,268 @@
+# House Tutorial Video
+# Learn how to build a simple house structure step by step
+
+meta:
+  name: Build a House
+  description: Learn how to create a house frame with walls and roof
+  author: NodePrint
+  tags: [video, tutorial, intermediate]
+  duration: 120
+  language: en
+
+setup:
+  view: iso
+  tool: select
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  # === Introduction ===
+  - action: narrate
+    text: Welcome! In this tutorial, you'll learn how to build a simple house structure.
+    duration: 4000
+    position: center
+
+  - action: wait
+    ms: 500
+
+  - action: narrate
+    text: We'll create the base, walls, and a pitched roof.
+    duration: 3000
+
+  # === Setup ===
+  - action: narrate
+    text: First, let's select the Draw tool to create nodes.
+    duration: 2500
+
+  - action: setTool
+    tool: draw
+    delay: 800
+
+  - action: narrate
+    text: Great! Now we're ready to draw.
+    duration: 2000
+
+  # === Base ===
+  - action: narrate
+    text: Let's create the base rectangle. Click to place the first corner.
+    duration: 3000
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: b1
+    delay: 800
+    screenshot: step-base-1
+
+  - action: narrate
+    text: Now add three more corners to complete the base.
+    duration: 2500
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: b2
+    delay: 600
+
+  - action: addNode
+    position: [100, 0, 80]
+    as: b3
+    delay: 600
+
+  - action: addNode
+    position: [0, 0, 80]
+    as: b4
+    delay: 600
+    screenshot: step-base-4
+
+  - action: narrate
+    text: Connect them with edges to form the base.
+    duration: 2500
+
+  - action: addEdge
+    from: $b1
+    to: $b2
+    delay: 400
+
+  - action: addEdge
+    from: $b2
+    to: $b3
+    delay: 400
+
+  - action: addEdge
+    from: $b3
+    to: $b4
+    delay: 400
+
+  - action: addEdge
+    from: $b4
+    to: $b1
+    delay: 400
+    screenshot: step-base-complete
+
+  - action: narrate
+    text: The base is complete. Now for the walls.
+    duration: 2500
+
+  # === Walls ===
+  - action: narrate
+    text: Add the top corners of the walls.
+    duration: 2000
+
+  - action: addNode
+    position: [0, 60, 0]
+    as: t1
+    delay: 500
+
+  - action: addNode
+    position: [100, 60, 0]
+    as: t2
+    delay: 500
+
+  - action: addNode
+    position: [100, 60, 80]
+    as: t3
+    delay: 500
+
+  - action: addNode
+    position: [0, 60, 80]
+    as: t4
+    delay: 500
+
+  - action: narrate
+    text: Connect the vertical edges for the walls.
+    duration: 2500
+
+  - action: addEdge
+    from: $b1
+    to: $t1
+    delay: 300
+
+  - action: addEdge
+    from: $b2
+    to: $t2
+    delay: 300
+
+  - action: addEdge
+    from: $b3
+    to: $t3
+    delay: 300
+
+  - action: addEdge
+    from: $b4
+    to: $t4
+    delay: 300
+
+  - action: narrate
+    text: Now the top edges.
+    duration: 2000
+
+  - action: addEdge
+    from: $t1
+    to: $t2
+    delay: 300
+
+  - action: addEdge
+    from: $t2
+    to: $t3
+    delay: 300
+
+  - action: addEdge
+    from: $t3
+    to: $t4
+    delay: 300
+
+  - action: addEdge
+    from: $t4
+    to: $t1
+    delay: 300
+    screenshot: step-walls-complete
+
+  - action: narrate
+    text: The walls are done. Time for the roof!
+    duration: 2500
+
+  # === Roof ===
+  - action: narrate
+    text: Add the roof peak nodes.
+    duration: 2000
+
+  - action: addNode
+    position: [50, 90, 0]
+    as: r1
+    delay: 600
+
+  - action: addNode
+    position: [50, 90, 80]
+    as: r2
+    delay: 600
+
+  - action: narrate
+    text: Connect the roof edges.
+    duration: 2000
+
+  - action: addEdge
+    from: $t1
+    to: $r1
+    delay: 300
+
+  - action: addEdge
+    from: $t2
+    to: $r1
+    delay: 300
+
+  - action: addEdge
+    from: $t3
+    to: $r2
+    delay: 300
+
+  - action: addEdge
+    from: $t4
+    to: $r2
+    delay: 300
+
+  - action: addEdge
+    from: $r1
+    to: $r2
+    delay: 300
+    screenshot: step-roof-complete
+
+  - action: waitIdle
+
+  # === Final Views ===
+  - action: narrate
+    text: Let's look at our house from different angles.
+    duration: 2500
+
+  - action: setView
+    view: front
+    delay: 1500
+
+  - action: setView
+    view: right
+    delay: 1500
+
+  - action: setView
+    view: top
+    delay: 1500
+
+  - action: setView
+    view: iso
+    delay: 1500
+    screenshot: step-final
+
+  # === Conclusion ===
+  - action: narrate
+    text: Congratulations! You've built a complete house frame.
+    duration: 3000
+    position: center
+
+  - action: narrate
+    text: You can export this as STL and 3D print the connectors.
+    duration: 3000
+
+  - action: narrate
+    text: Thank you for watching!
+    duration: 2500
+    position: center
+
+  - action: log
+    message: House tutorial completed

@@ -1,0 +1,205 @@
+# Cube Structure
+# Tutorial for creating a 3D cube frame
+
+meta:
+  name: Cube Structure
+  description: Build a 100mm cube frame with 8 nodes and 12 edges
+  author: NodePrint
+  version: "1.0"
+  tags: [tutorial, shapes, cube, 3d]
+  duration: 90
+  language: en
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  - action: narrate
+    text: Let's build a 3D cube frame - 8 vertices and 12 edges.
+    duration: 3000
+
+  # Bottom face nodes
+  - action: narrate
+    text: First, create the bottom face (4 nodes).
+    duration: 2000
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: n0
+    description: Bottom-front-left
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: n1
+    description: Bottom-front-right
+
+  - action: addNode
+    position: [100, 0, 100]
+    as: n2
+    description: Bottom-back-right
+
+  - action: addNode
+    position: [0, 0, 100]
+    as: n3
+    description: Bottom-back-left
+
+  - action: setView
+    view: top
+    delay: 500
+    screenshot: cube-bottom-nodes
+
+  # Top face nodes
+  - action: narrate
+    text: Now add the top face (4 more nodes).
+    duration: 2000
+
+  - action: addNode
+    position: [0, 100, 0]
+    as: n4
+    description: Top-front-left
+
+  - action: addNode
+    position: [100, 100, 0]
+    as: n5
+    description: Top-front-right
+
+  - action: addNode
+    position: [100, 100, 100]
+    as: n6
+    description: Top-back-right
+
+  - action: addNode
+    position: [0, 100, 100]
+    as: n7
+    description: Top-back-left
+
+  - action: assertNodeCount
+    expected: 8
+
+  - action: setView
+    view: iso
+    screenshot: cube-all-nodes
+
+  # Bottom face edges
+  - action: narrate
+    text: Connect the bottom face edges.
+    duration: 2000
+
+  - action: addEdge
+    from: $n0
+    to: $n1
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n1
+    to: $n2
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n2
+    to: $n3
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n3
+    to: $n0
+    profileId: skewer_4
+
+  - action: setView
+    view: top
+    delay: 300
+    screenshot: cube-bottom-edges
+
+  # Top face edges
+  - action: narrate
+    text: Connect the top face edges.
+    duration: 2000
+
+  - action: addEdge
+    from: $n4
+    to: $n5
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n5
+    to: $n6
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n6
+    to: $n7
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n7
+    to: $n4
+    profileId: skewer_4
+
+  # Vertical edges
+  - action: narrate
+    text: Finally, connect vertical edges.
+    duration: 2000
+
+  - action: addEdge
+    from: $n0
+    to: $n4
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n1
+    to: $n5
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n2
+    to: $n6
+    profileId: skewer_4
+
+  - action: addEdge
+    from: $n3
+    to: $n7
+    profileId: skewer_4
+
+  - action: assertEdgeCount
+    expected: 12
+
+  - action: waitIdle
+
+  # Show different views
+  - action: narrate
+    text: Let's examine the completed cube from all angles.
+    duration: 2000
+
+  - action: setView
+    view: iso
+    delay: 800
+    screenshot: cube-iso
+
+  - action: setView
+    view: top
+    delay: 800
+    screenshot: cube-top
+
+  - action: setView
+    view: front
+    delay: 800
+    screenshot: cube-front
+
+  - action: setView
+    view: right
+    delay: 800
+    screenshot: cube-right
+
+  - action: setView
+    view: iso
+    delay: 500
+
+  - action: narrate
+    text: Excellent! Your 100mm cube frame is complete.
+    duration: 3000
+
+  - action: log
+    message: Cube scenario completed - 8 nodes, 12 edges

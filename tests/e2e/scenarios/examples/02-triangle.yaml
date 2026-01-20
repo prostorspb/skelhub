@@ -1,0 +1,127 @@
+# Triangle Structure
+# Tutorial for creating a triangular frame
+
+meta:
+  name: Triangle Structure
+  description: Create a triangular frame with three nodes and edges
+  author: NodePrint
+  version: "1.0"
+  tags: [tutorial, shapes, triangle]
+  duration: 45
+  language: en
+
+setup:
+  view: top
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  - action: narrate
+    text: Let's build a triangular frame - one of the strongest shapes in engineering.
+    duration: 3000
+
+  # Create three vertices
+  - action: narrate
+    text: First, we'll place three nodes forming an equilateral triangle.
+    duration: 2000
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: n1
+    description: First vertex (bottom-left)
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: n2
+    description: Second vertex (bottom-right)
+
+  - action: addNode
+    position: [50, 0, 86.6]
+    as: n3
+    description: Third vertex (top)
+
+  - action: assertNodeCount
+    expected: 3
+
+  - action: waitIdle
+
+  - action: setView
+    view: iso
+    screenshot: triangle-nodes
+
+  # Connect edges
+  - action: narrate
+    text: Now connect the nodes to form a triangle.
+    duration: 2000
+
+  - action: addEdge
+    from: $n1
+    to: $n2
+    profileId: skewer_4
+    as: e1
+    description: Bottom edge
+
+  - action: addEdge
+    from: $n2
+    to: $n3
+    profileId: skewer_4
+    as: e2
+    description: Right edge
+
+  - action: addEdge
+    from: $n3
+    to: $n1
+    profileId: skewer_4
+    as: e3
+    description: Left edge
+
+  - action: assertEdgeCount
+    expected: 3
+
+  - action: waitIdle
+    timeout: 2000
+
+  # Show the result
+  - action: setView
+    view: top
+    screenshot: triangle-top
+
+  - action: setView
+    view: front
+    screenshot: triangle-front
+
+  - action: setView
+    view: iso
+    screenshot: triangle-complete
+
+  - action: narrate
+    text: Your triangle is complete! This shape provides excellent structural stability.
+    duration: 3000
+
+  # Test selection
+  - action: setTool
+    tool: select
+
+  - action: selectNode
+    id: $n1
+    description: Select a node
+
+  - action: assertSelection
+    type: node
+    id: $n1
+
+  - action: clearSelection
+
+  - action: selectEdge
+    id: $e1
+    description: Select an edge
+
+  - action: assertSelection
+    type: edge
+    id: $e1
+
+  - action: clearSelection
+
+  - action: log
+    message: Triangle scenario completed

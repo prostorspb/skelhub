@@ -1,0 +1,99 @@
+# First Edge Tutorial
+# Basic tutorial showing how to create your first node and edge
+
+meta:
+  name: First Edge Tutorial
+  description: Learn how to create nodes and connect them with an edge
+  author: NodePrint
+  version: "1.0"
+  tags: [tutorial, beginner, basics]
+  duration: 30
+  language: en
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  # Introduction
+  - action: log
+    message: Starting first edge tutorial
+
+  - action: narrate
+    text: Welcome to NodePrint! Let's create your first structure.
+    duration: 3000
+    position: center
+
+  # Create first node
+  - action: narrate
+    text: Click to place your first node at the origin.
+    duration: 2000
+
+  - action: addNode
+    position: [0, 0, 0]
+    as: nodeA
+    description: Create first node at origin
+    screenshot: step-01-first-node
+
+  - action: assertNodeCount
+    expected: 1
+
+  # Create second node
+  - action: narrate
+    text: Now let's add a second node 100mm to the right.
+    duration: 2000
+
+  - action: addNode
+    position: [100, 0, 0]
+    as: nodeB
+    description: Create second node
+    screenshot: step-02-second-node
+
+  - action: assertNodeCount
+    expected: 2
+
+  # Connect with edge
+  - action: narrate
+    text: Connect the nodes with an edge (rod).
+    duration: 2000
+
+  - action: addEdge
+    from: $nodeA
+    to: $nodeB
+    profileId: skewer_4
+    as: edge1
+    description: Connect nodes with edge
+    screenshot: step-03-connected
+
+  - action: assertEdgeCount
+    expected: 1
+
+  # Show different views
+  - action: narrate
+    text: Let's look at our structure from different angles.
+    duration: 2000
+
+  - action: setView
+    view: top
+    delay: 500
+    screenshot: view-top
+
+  - action: setView
+    view: front
+    delay: 500
+    screenshot: view-front
+
+  - action: setView
+    view: iso
+    delay: 500
+
+  # Final assertion
+  - action: narrate
+    text: Congratulations! You've created your first edge.
+    duration: 3000
+    position: center
+
+  - action: log
+    message: Tutorial completed successfully

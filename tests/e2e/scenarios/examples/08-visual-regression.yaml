@@ -1,0 +1,182 @@
+# Visual Regression Test
+# Captures snapshots from multiple views for baseline comparison
+
+meta:
+  name: Visual Regression Test
+  description: Visual baseline test with multiple camera views
+  tags: [visual, regression, baseline]
+
+setup:
+  view: iso
+  tool: draw
+  plane: XZ
+  gridSnap: 10
+
+steps:
+  - action: log
+    message: Creating structure for visual test
+
+  # Create a recognizable structure (house shape)
+  # Base rectangle
+  - action: addNode
+    position: [0, 0, 0]
+    as: b1
+
+  - action: addNode
+    position: [120, 0, 0]
+    as: b2
+
+  - action: addNode
+    position: [120, 0, 80]
+    as: b3
+
+  - action: addNode
+    position: [0, 0, 80]
+    as: b4
+
+  # Top rectangle
+  - action: addNode
+    position: [0, 60, 0]
+    as: t1
+
+  - action: addNode
+    position: [120, 60, 0]
+    as: t2
+
+  - action: addNode
+    position: [120, 60, 80]
+    as: t3
+
+  - action: addNode
+    position: [0, 60, 80]
+    as: t4
+
+  # Roof peak
+  - action: addNode
+    position: [60, 100, 0]
+    as: r1
+
+  - action: addNode
+    position: [60, 100, 80]
+    as: r2
+
+  # Base edges
+  - action: addEdge
+    from: $b1
+    to: $b2
+
+  - action: addEdge
+    from: $b2
+    to: $b3
+
+  - action: addEdge
+    from: $b3
+    to: $b4
+
+  - action: addEdge
+    from: $b4
+    to: $b1
+
+  # Top edges
+  - action: addEdge
+    from: $t1
+    to: $t2
+
+  - action: addEdge
+    from: $t2
+    to: $t3
+
+  - action: addEdge
+    from: $t3
+    to: $t4
+
+  - action: addEdge
+    from: $t4
+    to: $t1
+
+  # Verticals
+  - action: addEdge
+    from: $b1
+    to: $t1
+
+  - action: addEdge
+    from: $b2
+    to: $t2
+
+  - action: addEdge
+    from: $b3
+    to: $t3
+
+  - action: addEdge
+    from: $b4
+    to: $t4
+
+  # Roof
+  - action: addEdge
+    from: $t1
+    to: $r1
+
+  - action: addEdge
+    from: $t2
+    to: $r1
+
+  - action: addEdge
+    from: $t3
+    to: $r2
+
+  - action: addEdge
+    from: $t4
+    to: $r2
+
+  - action: addEdge
+    from: $r1
+    to: $r2
+
+  - action: waitIdle
+
+  # === Capture visual snapshots ===
+  - action: log
+    message: Capturing visual snapshots
+
+  # Isometric view
+  - action: setView
+    view: iso
+  - action: wait
+    ms: 500
+  - action: snapshot
+    name: house-iso
+    maxDiffPixels: 200
+    threshold: 0.15
+
+  # Top view
+  - action: setView
+    view: top
+  - action: wait
+    ms: 500
+  - action: snapshot
+    name: house-top
+    maxDiffPixels: 200
+    threshold: 0.15
+
+  # Front view
+  - action: setView
+    view: front
+  - action: wait
+    ms: 500
+  - action: snapshot
+    name: house-front
+    maxDiffPixels: 200
+    threshold: 0.15
+
+  # Right view
+  - action: setView
+    view: right
+  - action: wait
+    ms: 500
+  - action: snapshot
+    name: house-right
+    maxDiffPixels: 200
+    threshold: 0.15
+
+  - action: log
+    message: Visual regression test completed
