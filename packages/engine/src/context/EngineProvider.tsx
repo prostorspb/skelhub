@@ -50,14 +50,34 @@ interface EngineContextValue {
 const EngineContext = createContext<EngineContextValue | null>(null);
 
 /**
+ * Store-like interface that's compatible with both vanilla and React zustand stores
+ * Both create() and createStore() return objects with this interface
+ */
+export interface ZustandStoreLike<T> {
+  getState: () => T;
+  setState: (partial: Partial<T> | ((state: T) => Partial<T>)) => void;
+  subscribe: (listener: (state: T, prevState: T) => void) => () => void;
+}
+
+/**
  * Props for EngineProvider
  */
 export interface EngineProviderProps {
   children: ReactNode;
-  /** Initial project state (nodes, edges, etc.) */
+  /** Initial project state (nodes, edges, etc.) - used when creating new stores */
   initialProject?: ProjectStoreInitialState;
-  /** Initial UI state (tool, grid, etc.) */
+  /** Initial UI state (tool, grid, etc.) - used when creating new stores */
   initialUI?: UIStoreInitialState;
+  /**
+   * External project store to use instead of creating a new one.
+   * This allows apps to provide their own stores (e.g., with more features).
+   * The store must have at least the basic ProjectState shape.
+   */
+  projectStore?: ZustandStoreLike<any>;
+  /**
+   * External UI store to use instead of creating a new one.
+   */
+  uiStore?: ZustandStoreLike<any>;
 }
 
 /**
@@ -65,19 +85,39 @@ export interface EngineProviderProps {
  *
  * Creates isolated store instances and provides them via context.
  * Stores are created once on mount and persist for the lifetime of the provider.
+ *
+ * If external stores are provided (projectStore, uiStore), they will be used
+ * instead of creating new ones. This enables apps to use their own stores
+ * with additional features while still using engine components.
+ *
+ * @example
+ * ```tsx
+ * // Option 1: Let engine create stores
+ * <EngineProvider initialProject={{ nodes: {...} }}>
+ *   <Editor />
+ * </EngineProvider>
+ *
+ * // Option 2: Use app's existing stores
+ * <EngineProvider projectStore={useProjectStore} uiStore={useUIStore}>
+ *   <Editor />
+ * </EngineProvider>
+ * ```
  */
 export function EngineProvider({
   children,
   initialProject,
   initialUI,
+  projectStore: externalProjectStore,
+  uiStore: externalUIStore,
 }: EngineProviderProps) {
   // Use ref to ensure stores are created only once
   const storesRef = useRef<EngineContextValue | null>(null);
 
   if (!storesRef.current) {
     storesRef.current = {
-      projectStore: createProjectStore(initialProject),
-      uiStore: createUIStore(initialUI),
+      // Use external stores if provided, otherwise create new ones
+      projectStore: (externalProjectStore as ProjectStore) ?? createProjectStore(initialProject),
+      uiStore: (externalUIStore as UIStore) ?? createUIStore(initialUI),
     };
   }
 

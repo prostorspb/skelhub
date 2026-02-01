@@ -13,4 +13,4 @@ export {
   useUIStoreRaw,
 } from './EngineProvider';
 
-export type { EngineProviderProps } from './EngineProvider';
+export type { EngineProviderProps, ZustandStoreLike } from './EngineProvider';
