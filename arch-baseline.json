@@ -1,5 +1,5 @@
 {
-  "date": "2026-02-06T13:49:25.440Z",
+  "date": "2026-02-06T18:30:24.618Z",
   "files": [
     {
       "file": "src/stores/projectStore.ts",
@@ -13,8 +13,8 @@
     },
     {
       "file": "src/components/admin/MaterialsTab.tsx",
-      "lines": 5932,
-      "funcs": 160
+      "lines": 397,
+      "funcs": 2
     },
     {
       "file": "src/services/materialsService.ts",
@@ -22,7 +22,7 @@
       "funcs": 0
     }
   ],
-  "totalMonolithLines": 6342,
+  "totalMonolithLines": 807,
   "violations": 0,
-  "getStateCalls": 8
+  "getStateCalls": 4
 }
