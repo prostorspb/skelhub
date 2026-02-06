@@ -1,10 +1,10 @@
 {
-  "date": "2026-02-06T12:34:24.598Z",
+  "date": "2026-02-06T13:42:17.513Z",
   "files": [
     {
       "file": "src/stores/projectStore.ts",
-      "lines": 2788,
-      "funcs": 162
+      "lines": 256,
+      "funcs": 30
     },
     {
       "file": "src/stores/uiStore.ts",
@@ -18,11 +18,11 @@
     },
     {
       "file": "src/services/materialsService.ts",
-      "lines": 1744,
-      "funcs": 58
+      "lines": 22,
+      "funcs": 0
     }
   ],
-  "totalMonolithLines": 11469,
+  "totalMonolithLines": 7215,
   "violations": 0,
   "getStateCalls": 8
 }
