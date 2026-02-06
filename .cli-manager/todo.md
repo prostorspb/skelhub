@@ -448,6 +448,33 @@
 - UI компоненты мигрированы на orchestrator
 - 218 тестов passing
 
+## EP08 - Admin Materials Feature Split
+
+- [x] NPREF-801: Feature-модуль admin/materials #completed:2026-02-06
+  - [x] 28 файлов в src/components/admin/materials/
+- [x] NPREF-802: Модалки в components/modals/* #completed:2026-02-06
+  - [x] 13 modal компонентов извлечено
+- [x] NPREF-803: Секции в components/sections/* #completed:2026-02-06
+  - [x] 5 секций: Profiles, Materials, Domains, Presets, Products
+- [x] NPREF-804: useMaterialsAdminController #completed:2026-02-06
+  - [x] Controller hook (43KB) с CRUD handlers
+- [x] NPREF-805: importExportService #completed:2026-02-06
+  - [x] Общий сервис для import/export (12KB)
+- [x] NPREF-806: Убрать getState() из UI #completed:2026-02-06
+  - [x] 5 getState() удалено из importExportService
+  - [x] Все функции теперь pure (принимают данные явно)
+- [x] NPREF-807: e2e admin regression pack #completed:2026-02-06
+  - [x] materials.spec.ts
+  - [x] materials-preview.spec.ts
+
+## EP08 Status: ✅ COMPLETE
+
+**Результаты:**
+- MaterialsTab: 5932 → 396 строк (-93%)
+- 28 компонентов в materials/
+- 0 getState() в admin компонентах
+- 218 тестов passing
+
 ## EP09-EP11 - (Future Sprints)
 
 Потенциальные задачи:

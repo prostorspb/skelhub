@@ -8,7 +8,8 @@
  * - Connector Presets
  */
 
-import { useMaterialsStore } from '../../../stores/materialsStore';
+// Note: This service is pure - it does not access stores directly.
+// All data must be passed explicitly by the caller.
 import {
   createProfile,
   createMaterial,
@@ -112,38 +113,30 @@ export function exportData<T>(data: T[], entityType: EntityType): number {
 
 /**
  * Export profiles to JSON file
- * @param profiles - If not provided, fetches from store
  */
-export function exportProfiles(profiles?: Profile[]): number {
-  const data = profiles ?? useMaterialsStore.getState().profiles;
-  return exportData(data, 'profiles');
+export function exportProfiles(profiles: Profile[]): number {
+  return exportData(profiles, 'profiles');
 }
 
 /**
  * Export materials to JSON file
- * @param materials - If not provided, fetches from store
  */
-export function exportMaterials(materials?: Material[]): number {
-  const data = materials ?? useMaterialsStore.getState().materials;
-  return exportData(data, 'materials');
+export function exportMaterials(materials: Material[]): number {
+  return exportData(materials, 'materials');
 }
 
 /**
  * Export domains to JSON file
- * @param domains - If not provided, fetches from store
  */
-export function exportDomains(domains?: Domain[]): number {
-  const data = domains ?? useMaterialsStore.getState().domains;
-  return exportData(data, 'domains');
+export function exportDomains(domains: Domain[]): number {
+  return exportData(domains, 'domains');
 }
 
 /**
  * Export connector presets to JSON file
- * @param presets - If not provided, fetches from store
  */
-export function exportPresets(presets?: ProfileConnectorPreset[]): number {
-  const data = presets ?? useMaterialsStore.getState().connectorPresets;
-  return exportData(data, 'presets');
+export function exportPresets(presets: ProfileConnectorPreset[]): number {
+  return exportData(presets, 'presets');
 }
 
 // ============================================
@@ -297,22 +290,20 @@ export interface CatalogExport {
 
 /**
  * Export entire catalog to single JSON file
- * @param catalogData - If not provided, fetches from store
  */
-export function exportCatalog(catalogData?: {
-  profiles?: Profile[];
-  materials?: Material[];
-  domains?: Domain[];
-  presets?: ProfileConnectorPreset[];
+export function exportCatalog(catalogData: {
+  profiles: Profile[];
+  materials: Material[];
+  domains: Domain[];
+  presets: ProfileConnectorPreset[];
 }): void {
-  const store = catalogData ? null : useMaterialsStore.getState();
   const data: CatalogExport = {
     version: '1.0',
     exportedAt: new Date().toISOString(),
-    profiles: catalogData?.profiles ?? store?.profiles ?? [],
-    materials: catalogData?.materials ?? store?.materials ?? [],
-    domains: catalogData?.domains ?? store?.domains ?? [],
-    presets: catalogData?.presets ?? store?.connectorPresets ?? [],
+    profiles: catalogData.profiles,
+    materials: catalogData.materials,
+    domains: catalogData.domains,
+    presets: catalogData.presets,
   };
 
   const json = JSON.stringify(data, null, 2);
