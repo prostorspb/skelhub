@@ -255,9 +255,71 @@
 - 205 unit tests passing
 - TypeScript компилируется (6 pre-existing errors)
 
-## EP07-EP11 - (Later Sprints)
+## EP07 - MaterialsTab Decomposition (Sprint 11-12)
 
-Детальные задачи будут добавлены после завершения EP06.
+### Phase 1: Shared Components ✅
+
+- [x] @claude Создать директорию materials/ #priority:high #completed:2026-02-06
+  - [x] src/components/admin/materials/
+
+- [x] @claude Извлечь shared UI components #priority:high #completed:2026-02-06
+  - [x] Modal.tsx (36 lines)
+  - [x] DeleteConfirmModal.tsx (56 lines)
+  - [x] BulkDeleteConfirmModal.tsx (54 lines)
+  - [x] KeyboardShortcutsHelp.tsx (65 lines)
+  - [x] QuickFilters.tsx (155 lines)
+  - [x] Section.tsx (47 lines)
+  - [x] StatsSection.tsx (213 lines)
+  - [x] index.ts (barrel export)
+
+### Phase 2: Section Components (TODO)
+
+- [ ] @claude Извлечь ProfilesSection #priority:medium
+  - [ ] ProfilesSection.tsx (~390 lines)
+  - [ ] EditProfileModal.tsx (~170 lines)
+  - [ ] CreateProfileModal.tsx (~220 lines)
+
+- [ ] @claude Извлечь MaterialsSection #priority:medium
+  - [ ] MaterialsSection.tsx (~320 lines)
+  - [ ] EditMaterialModal.tsx (~260 lines)
+  - [ ] CreateMaterialModal.tsx (~230 lines)
+
+- [ ] @claude Извлечь DomainsSection #priority:medium
+  - [ ] DomainsSection.tsx (~240 lines)
+  - [ ] CreateDomainModal.tsx (~130 lines)
+  - [ ] EditDomainModal.tsx (~100 lines)
+
+- [ ] @claude Извлечь ConnectorPresetsSection #priority:medium
+  - [ ] ConnectorPresetsSection.tsx (~340 lines)
+  - [ ] CreateConnectorPresetModal.tsx (~220 lines)
+  - [ ] EditConnectorPresetModal.tsx (~200 lines)
+
+- [ ] @claude Извлечь ProductsSection #priority:low
+  - [ ] ProductsSection.tsx (~280 lines)
+  - [ ] CreateProductModal.tsx (~370 lines)
+  - [ ] EditProductModal.tsx (~210 lines)
+  - [ ] ImportProductUrlModal.tsx (~80 lines)
+
+### Phase 3: Refactor Main Component (TODO)
+
+- [ ] @claude Обновить MaterialsTab.tsx для использования импортов
+- [ ] @claude Удалить дублирующийся код
+
+## EP07 Status: Phase 1 Complete (15%)
+
+**Результаты Phase 1:**
+- 7 shared компонентов извлечено (626 строк)
+- Barrel export создан
+- TypeScript компилируется
+- 205 unit tests passing
+
+**Осталось:**
+- ~5300 строк в MaterialsTab.tsx
+- 15 компонентов для извлечения в Phase 2-3
+
+## EP08-EP11 - (Later Sprints)
+
+Детальные задачи будут добавлены после завершения EP07.
 
 ---
 
