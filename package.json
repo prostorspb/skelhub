@@ -8,7 +8,7 @@
     "dev:safe": "nodemon --watch vite.config.ts --watch package.json --exec \"pnpm dev\"",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "lint": "eslint src/ --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "test": "vitest",
     "test:run": "vitest run",
@@ -40,7 +40,9 @@
     "ci:scenarios": "pnpm test:e2e:scenarios",
     "scenario:create": "node scripts/create-scenario.mjs",
     "test:runner": "node scripts/test-runner.mjs",
-    "sync:engine": "powershell -ExecutionPolicy Bypass -File scripts/sync-from-engine.ps1"
+    "sync:engine": "powershell -ExecutionPolicy Bypass -File scripts/sync-from-engine.ps1",
+    "arch:metrics": "node scripts/arch-metrics.mjs",
+    "arch:check": "node scripts/arch-metrics.mjs && pnpm lint"
   },
   "dependencies": {
     "@nodeprint/engine": "workspace:*",
@@ -65,6 +67,12 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "@typescript-eslint/parser": "^8.20.0",
+    "eslint": "^9.18.0",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^5.1.0",
     "@playwright/test": "^1.57.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.0",

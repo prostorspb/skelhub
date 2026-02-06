@@ -1,0 +1,28 @@
+{
+  "date": "2026-02-06T11:59:30.360Z",
+  "files": [
+    {
+      "file": "src/stores/projectStore.ts",
+      "lines": 2788,
+      "funcs": 162
+    },
+    {
+      "file": "src/stores/uiStore.ts",
+      "lines": 1005,
+      "funcs": 169
+    },
+    {
+      "file": "src/components/admin/MaterialsTab.tsx",
+      "lines": 5932,
+      "funcs": 160
+    },
+    {
+      "file": "src/services/materialsService.ts",
+      "lines": 1744,
+      "funcs": 58
+    }
+  ],
+  "totalMonolithLines": 11469,
+  "violations": 1,
+  "getStateCalls": 8
+}

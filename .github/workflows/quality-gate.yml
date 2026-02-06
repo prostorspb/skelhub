@@ -1,0 +1,268 @@
+# Quality Gate Workflow
+# Runs architecture metrics, linting, type checking, and unit tests
+# Blocks PRs if quality thresholds are not met
+
+name: Quality Gate
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'src/**'
+      - 'packages/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig*.json'
+      - 'eslint.config.js'
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # =============================================
+  # Architecture Metrics Check
+  # =============================================
+  arch-check:
+    name: Architecture Metrics
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run architecture metrics
+        id: arch-metrics
+        run: |
+          node scripts/arch-metrics.mjs 2>&1 | tee arch-report.txt
+          exit_code=${PIPESTATUS[0]}
+          echo "exit_code=$exit_code" >> $GITHUB_OUTPUT
+        continue-on-error: true
+
+      - name: Upload metrics report
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-metrics
+          path: |
+            arch-baseline.json
+            arch-report.txt
+          retention-days: 30
+
+      - name: Comment on PR with metrics
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('arch-report.txt', 'utf8');
+            const metrics = JSON.parse(fs.readFileSync('arch-baseline.json', 'utf8'));
+
+            const body = `## 📊 Architecture Metrics
+
+            | Metric | Value |
+            |--------|-------|
+            | Total Monolith Lines | ${metrics.totalMonolithLines} |
+            | Violations | ${metrics.violations} |
+            | getState() in Components | ${metrics.getStateCalls} |
+
+            <details>
+            <summary>Full Report</summary>
+
+            \`\`\`
+            ${report}
+            \`\`\`
+            </details>
+
+            ${metrics.violations > 0 ? '⚠️ **Architecture violations detected!** Please fix before merging.' : '✅ No architecture violations.'}
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+      - name: Fail if violations detected
+        if: steps.arch-metrics.outputs.exit_code != '0'
+        run: |
+          echo "❌ Architecture violations detected!"
+          echo "Please fix violations before merging."
+          exit 1
+
+  # =============================================
+  # Linting
+  # =============================================
+  lint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run ESLint
+        run: pnpm lint
+
+  # =============================================
+  # Type Checking
+  # =============================================
+  typecheck:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run TypeScript check
+        run: pnpm tsc -b --noEmit
+
+  # =============================================
+  # Unit Tests
+  # =============================================
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run unit tests with coverage
+        run: pnpm test:coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+  # =============================================
+  # Build Check
+  # =============================================
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [lint, typecheck]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build application
+        run: pnpm build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  # =============================================
+  # Final Status
+  # =============================================
+  quality-gate-status:
+    name: Quality Gate Status
+    runs-on: ubuntu-latest
+    needs: [arch-check, lint, typecheck, unit-tests, build]
+    if: always()
+
+    steps:
+      - name: Check all jobs passed
+        run: |
+          if [ "${{ needs.arch-check.result }}" != "success" ] || \
+             [ "${{ needs.lint.result }}" != "success" ] || \
+             [ "${{ needs.typecheck.result }}" != "success" ] || \
+             [ "${{ needs.unit-tests.result }}" != "success" ] || \
+             [ "${{ needs.build.result }}" != "success" ]; then
+            echo "❌ Quality gate failed!"
+            echo "arch-check: ${{ needs.arch-check.result }}"
+            echo "lint: ${{ needs.lint.result }}"
+            echo "typecheck: ${{ needs.typecheck.result }}"
+            echo "unit-tests: ${{ needs.unit-tests.result }}"
+            echo "build: ${{ needs.build.result }}"
+            exit 1
+          fi
+          echo "✅ All quality checks passed!"
