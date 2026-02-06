@@ -40,7 +40,7 @@
     "ci:scenarios": "pnpm test:e2e:scenarios",
     "scenario:create": "node scripts/create-scenario.mjs",
     "test:runner": "node scripts/test-runner.mjs",
-    "sync:engine": "powershell -ExecutionPolicy Bypass -File scripts/sync-from-engine.ps1",
+    "sync:engine": "echo DEPRECATED: Use @nodeprint/engine imports instead. See scripts/sync-from-engine.ps1 for details.",
     "arch:metrics": "node scripts/arch-metrics.mjs",
     "arch:check": "node scripts/arch-metrics.mjs && pnpm lint"
   },

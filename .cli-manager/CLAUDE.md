@@ -90,6 +90,11 @@ NodePrint — веб-приложение для проектирования к
 
 ## История изменений
 
+- 2026-02-06: EP09 Engine Adoption начат
+  - NPREF-901: EngineProvider интегрирован в App.tsx
+  - NPREF-902: EngineSwitcher создан для NodeMesh/EdgeMesh/ReinforcementTool
+  - Feature flags: USE_ENGINE_PROVIDER, USE_ENGINE_NODE_MESH, etc.
+  - Engine package обновлён с экспортами компонентов
 - 2026-02-06: EP07 Constraint Refactor завершён
   - constraintOrchestrator.ts создан (unified API)
   - constraintSolver.ts декомпозирован (182→60 lines)

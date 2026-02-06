@@ -70,3 +70,7 @@ export type {
 
 // Re-export types from @nodeprint/types for convenience
 export type { Node, Edge, Connector, Vector3 } from '@nodeprint/types';
+
+// Components
+export { NodeMesh, EdgeMesh, ReinforcementTool } from './components/viewport';
+export { ReinforcementPanel } from './components/panels';

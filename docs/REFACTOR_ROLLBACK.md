@@ -116,10 +116,32 @@ export function NodeMesh(props: NodeMeshProps) {
 
 | Step | Rollback Action |
 |------|-----------------|
-| 1. EngineProvider added | Remove from App.tsx |
+| 1. EngineProvider added | Set `USE_ENGINE_PROVIDER=false` (App.tsx conditionally wraps) |
 | 2. NodeMesh switched | Set `USE_ENGINE_NODE_MESH=false` |
 | 3. EdgeMesh switched | Set `USE_ENGINE_EDGE_MESH=false` |
-| 4. Legacy deleted | ⚠️ Restore from git history |
+| 4. ReinforcementTool switched | Set `USE_ENGINE_REINFORCEMENT_TOOL=false` |
+| 5. Legacy deleted | ⚠️ Restore from git history |
+
+#### EP09 Implementation Details
+
+**Key files:**
+- `src/App.tsx` — EngineProviderWrapper (conditional)
+- `src/components/viewport/EngineSwitcher.tsx` — SwitchableNodeMesh, SwitchableEdgeMesh, SwitchableReinforcementTool
+- `src/config/featureFlags.ts` — USE_ENGINE_PROVIDER, USE_ENGINE_NODE_MESH, etc.
+
+**Rollout sequence:**
+```bash
+# Phase 1: Provider only (no visible change)
+VITE_FF_USE_ENGINE_PROVIDER=true pnpm dev
+
+# Phase 2: Single component
+VITE_FF_USE_ENGINE_PROVIDER=true VITE_FF_USE_ENGINE_NODE_MESH=true pnpm dev
+
+# Phase 3: All components
+VITE_FF_USE_ENGINE_PROVIDER=true VITE_FF_USE_ENGINE_NODE_MESH=true VITE_FF_USE_ENGINE_EDGE_MESH=true VITE_FF_USE_ENGINE_REINFORCEMENT_TOOL=true pnpm dev
+```
+
+**Important:** `USE_ENGINE_PROVIDER` must be true for component flags to work.
 
 ## Emergency Rollback
 

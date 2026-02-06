@@ -30,6 +30,9 @@ export const FEATURE_FLAGS = {
   // EP09: Engine Adoption
   // =============================================
 
+  /** Wrap app in EngineProvider with external stores */
+  USE_ENGINE_PROVIDER: false,
+
   /** Use NodeMesh from @nodeprint/engine instead of local */
   USE_ENGINE_NODE_MESH: false,
 
