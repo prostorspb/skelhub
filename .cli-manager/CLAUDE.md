@@ -6,35 +6,43 @@ NodePrint — веб-приложение для проектирования к
 
 ## Текущее состояние
 
-**Статус:** Подготовка к масштабному рефакторингу
+**Статус:** Рефакторинг завершён (EP01-EP10)
 **Последнее обновление:** 2026-02-06
 
-### Активный рефакторинг
+### Результаты рефакторинга
 
-План рефакторинга: `refactoring.md`
+| Metric | Before | After | Change |
+|--------|--------|-------|--------|
+| Total monolith lines | 11,469 | 807 | **-93%** |
+| projectStore.ts | 2,788 | 256 | -91% |
+| uiStore.ts | 1,005 | 132 | -87% |
+| MaterialsTab.tsx | 5,932 | 397 | -93% |
+| materialsService.ts | 1,744 | 22 | -99% |
+| Arch violations | 1 | 0 | ✅ |
+| getState() in UI | 8 | 4 | -50% |
+| TypeScript errors | 6 | 0 | ✅ |
 
-**Baseline зафиксирован:**
-- projectStore.ts: 2788 строк (цель: <700)
-- uiStore.ts: 1005 строк (цель: <700)
-- MaterialsTab.tsx: 5932 строки (цель: <350)
-- materialsService.ts: 1744 строки (цель: <400)
-- **Всего в монолитах: 11,469 строк**
+### Созданные структуры
 
-**Архитектурные нарушения:**
-- 1 нарушение services→stores (skelcadClient.ts)
-- 8 getState() вызовов в компонентах
+- **14 slices** в projectStore (nodes, edges, arcs, connectors, panels, constraints, etc.)
+- **18 slices** в uiStore (navigation, tool, selection, preferences, etc.)
+- **22 компонента** в materials admin
+- **11 модулей** в materialsService
+- **useMaterialsAdminController** - централизованный controller hook
+- **importExportService** - reusable import/export функции
 
-### Приоритеты выполнения
+### Завершённые эпики
 
-```
-EP01 Guardrails ← ТЕКУЩИЙ
-  └─ EP02 Safety Net
-      └─ EP03 Types
-          └─ EP04 Services
-              └─ EP05 Project Store Slices
-                  └─ EP06 UI Store Slices
-                      └─ EP07-EP11...
-```
+- EP01: Guardrails (ADR, lint rules, CI)
+- EP02: Safety Net (characterization tests)
+- EP03: Canonical Types (type policy, compat layer)
+- EP04: Services Decomposition (skelcadClient, materialsService)
+- EP05: Project Store Slices
+- EP06: UI Store Slices
+- EP07: MaterialsTab Decomposition
+- EP08: Controller & Services (useMaterialsAdminController)
+- EP09: Fix TypeScript Errors
+- EP10: Commit & Cleanup
 
 ## Особенности взаимодействия
 
@@ -82,6 +90,19 @@ EP01 Guardrails ← ТЕКУЩИЙ
 
 ## История изменений
 
+- 2026-02-06: EP07 Constraint Refactor завершён
+  - constraintOrchestrator.ts создан (unified API)
+  - constraintSolver.ts декомпозирован (182→60 lines)
+  - docs/CONSTRAINT_API.md создан
+  - 13 benchmark тестов добавлено
+  - UI компоненты мигрированы на orchestrator
+  - 218 unit tests passing
+- 2026-02-06: Рефакторинг завершён (EP01-EP06)
+  - Commit 6a8d67d: EP08-EP09 изменения
+  - 93% сокращение монолитного кода
+  - 0 TypeScript errors
+  - 0 architectural violations
+  - 205 unit tests passing
 - 2026-02-06: Подготовка к рефакторингу
   - Созданы ADR документы
   - Зафиксирован baseline

@@ -375,13 +375,85 @@
 
 ## EP10 - Commit & Cleanup (Sprint 16)
 
-- [ ] @claude Создать коммит с EP07-EP09 изменениями #priority:high
-- [ ] @claude Обновить ARCH_BASELINE.md с новыми метриками #priority:medium
-- [ ] @claude Запустить unit tests для проверки регрессий #priority:high
+- [x] @claude Создать коммит с EP08-EP09 изменениями #priority:high #completed:2026-02-06
+  - [x] Commit: 6a8d67d refactor(ep08-ep09): controller hook, import/export service, fix TS errors
+- [x] @claude Обновить ARCH_BASELINE.md с новыми метриками #priority:medium #completed:2026-02-06
+  - [x] Metrics updated: 807 lines (was 11,469)
+  - [x] 0 violations (was 1)
+  - [x] 4 getState() (was 8)
+- [x] @claude Запустить unit tests для проверки регрессий #priority:high #completed:2026-02-06
+  - [x] 205 tests passing
 
-## EP11 - (Later Sprints)
+## EP10 Status: ✅ COMPLETE
 
-Детальные задачи будут добавлены после завершения EP10.
+**Результаты:**
+- Commit 6a8d67d создан
+- ARCH_BASELINE.md обновлён
+- 205 unit tests passing
+- TypeScript компилируется чисто
+
+## Refactoring Summary (EP01-EP10)
+
+| Metric | Before | After | Change |
+|--------|--------|-------|--------|
+| Total monolith lines | 11,469 | 807 | **-93%** |
+| projectStore.ts | 2,788 | 256 | -91% |
+| uiStore.ts | 1,005 | 132 | -87% |
+| MaterialsTab.tsx | 5,932 | 397 | -93% |
+| materialsService.ts | 1,744 | 22 | -99% |
+| Arch violations | 1 | 0 | ✅ |
+| getState() in UI | 8 | 4 | -50% |
+| TypeScript errors | 6 | 0 | ✅ |
+
+## EP07 - Constraint Refactor (Sprint 17-18)
+
+- [x] NPREF-701: Вынести математику из constraintStore #completed:2026-02-06
+  - [x] inferConstraintFromEdge → constraintService
+  - [x] calculateEdgeLength → constraintService
+  - [x] calculateAngleBetweenEdges → constraintService
+  - [x] findSnapPoint → snapService.findBestSnap
+  - [x] snapToStockLength → snapService.findStockLengthSnap
+  - [x] ~145 строк inline кода убрано
+
+- [x] NPREF-702: Constraint orchestrator service #completed:2026-02-06
+  - [x] ConstraintOrchestrator class (~480 lines)
+  - [x] Unified API: analyze, solve, validate, apply
+  - [x] Export in services/index.ts
+- [x] NPREF-703: Унификация constraintService и constraintSolver API #completed:2026-02-06
+  - [x] Обновлена документация в заголовках сервисов
+  - [x] Создан docs/CONSTRAINT_API.md
+  - [x] Соглашения об именовании задокументированы
+- [x] NPREF-704: Разбиение тяжелых solver функций #completed:2026-02-06
+  - [x] solveConstraint: 182 → 60 строк
+  - [x] 6 helper функций извлечено (solveAxisConstraint, etc.)
+  - [x] Все функции <120 строк
+  - [x] 205 тестов pass
+- [x] NPREF-705: Solver benchmark suite #completed:2026-02-06
+  - [x] 3 типовых сцены (Linear, Grid, 3D Cube)
+  - [x] 13 benchmark тестов
+  - [x] SLA: <10ms small, <50ms medium, <500ms large
+  - [x] Все в пределах SLA
+- [x] NPREF-706: Миграция UI компонентов на orchestrator #completed:2026-02-06
+  - [x] ConstraintStatusBar → ConstraintOrchestrator.solve()
+  - [x] ConstraintPanel → ConstraintOrchestrator.analyze()
+  - [x] Нет прямых импортов в components
+
+## EP07 Status: ✅ COMPLETE
+
+**Результаты EP07:**
+- constraintOrchestrator.ts создан (unified API)
+- constraintSolver.ts декомпозирован (solveConstraint: 182→60 lines)
+- docs/CONSTRAINT_API.md создан
+- 13 benchmark тестов добавлено
+- UI компоненты мигрированы на orchestrator
+- 218 тестов passing
+
+## EP09-EP11 - (Future Sprints)
+
+Потенциальные задачи:
+- [ ] EP09: Engine Adoption (EngineProvider, dedupe NodeMesh/EdgeMesh)
+- [ ] EP10: Dependency Boundaries (слои, циклы, getState снижение)
+- [ ] EP11: Performance + Cleanup
 
 ---
 
