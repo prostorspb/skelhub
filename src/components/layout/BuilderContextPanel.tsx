@@ -284,9 +284,8 @@ export function BuilderContextPanel() {
     const isAutoInsertion = connectorConfig.insertionDepth === 0;
     const isAutoChamferEntry = connectorConfig.chamferEntry === 0;
 
-    // Compute auto values for display
-    const allEdges = useProjectStore.getState().edges;
-    const connectedEdgesList = Object.values(allEdges).filter(
+    // Compute auto values for display (using already-subscribed edges)
+    const connectedEdgesList = Object.values(edges).filter(
       (e) => e.fromNode === selection.id || e.toNode === selection.id
     );
 

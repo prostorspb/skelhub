@@ -42,7 +42,10 @@
     "test:runner": "node scripts/test-runner.mjs",
     "sync:engine": "echo DEPRECATED: Use @nodeprint/engine imports instead. See scripts/sync-from-engine.ps1 for details.",
     "arch:metrics": "node scripts/arch-metrics.mjs",
-    "arch:check": "node scripts/arch-metrics.mjs && pnpm lint"
+    "arch:check": "node scripts/arch-metrics.mjs && pnpm lint",
+    "arch:deps": "node scripts/dependency-graph.mjs",
+    "arch:deps:json": "node scripts/dependency-graph.mjs --json",
+    "arch:deps:check": "node scripts/dependency-graph.mjs --check"
   },
   "dependencies": {
     "@nodeprint/engine": "workspace:*",
