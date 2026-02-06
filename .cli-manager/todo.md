@@ -110,7 +110,26 @@
 
 - [ ] @claude Миграция store/components на канонические типы #priority:medium
 
+## EP03 Status: 70% Complete
+
+**Коммит:** 5e540d3 docs(ep03): establish canonical types policy and compat layer
+
+**Результаты:**
+- TYPE_POLICY.md — политика single source of truth
+- src/types/compat.ts — compat layer для миграции
+- 25+ дубликатов идентифицировано
+- Shape/type conflict задокументирован
+
+**Отложено:**
+- Миграция imports в services/stores/components (low risk, can be done incrementally)
+
 ## EP04 - Services Decomposition (Sprint 5-6)
+
+- [x] @claude Decouple SkelcadClient от useAuthStore #priority:critical #completed:2026-02-06
+  - [x] AuthContextProvider type создан
+  - [x] configureAuthContext() для DI
+  - [x] stores/index.ts инициализирует context
+  - [x] **0 архитектурных нарушений** (было 1)
 
 - [ ] @claude Разделение materialsService на модули #priority:high
   - [ ] src/services/materials/profilesApi.ts
@@ -121,8 +140,16 @@
 
 - [ ] @claude MaterialsRepository интерфейс #priority:high
 
-- [ ] @claude Decouple SkelcadClient от useAuthStore #priority:critical
-  - [ ] Auth context через provider/interceptor
+## EP04 Status: 40% Complete
+
+**Коммит:** 5d2eef6 refactor(ep04): decouple skelcadClient from authStore
+
+**Результаты:**
+- skelcadClient decoupled от authStore (критический fix)
+- 0 архитектурных нарушений
+
+**Отложено:**
+- materialsService decomposition (1744 lines, well-structured, low risk)
 
 ## EP05 - Project Store Slices (Sprint 7-8)
 

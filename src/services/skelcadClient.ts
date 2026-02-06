@@ -18,6 +18,45 @@ import type {
 } from '../types';
 
 // ============================================
+// Auth Context (Dependency Injection)
+// ============================================
+
+/**
+ * Auth context provider function type.
+ * Services use this instead of importing stores directly.
+ * See ADR-0001: services must not import stores.
+ */
+export type AuthContextProvider = () => { userId: string | null };
+
+/**
+ * Default auth context for development (no auth required).
+ */
+const DEFAULT_AUTH_CONTEXT: AuthContextProvider = () => ({ userId: null });
+
+/**
+ * Global auth context provider.
+ * Set via configureAuthContext() at app initialization.
+ */
+let authContextProvider: AuthContextProvider = DEFAULT_AUTH_CONTEXT;
+
+/**
+ * Configure the auth context provider.
+ * Call this once at app startup from the auth store initialization.
+ *
+ * @example
+ * // In App.tsx or auth initialization:
+ * import { configureAuthContext } from '@/services/skelcadClient';
+ * import { useAuthStore } from '@/stores/authStore';
+ *
+ * configureAuthContext(() => ({
+ *   userId: useAuthStore.getState().user?.id ?? null
+ * }));
+ */
+export function configureAuthContext(provider: AuthContextProvider): void {
+  authContextProvider = provider;
+}
+
+// ============================================
 // Configuration
 // ============================================
 
@@ -69,13 +108,29 @@ export class SkelcadClient {
       this.config.timeout
     );
 
+    // Build headers with auth context if user is logged in
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+
+    // Merge existing headers
+    if (options.headers) {
+      const existingHeaders = options.headers as Record<string, string>;
+      Object.assign(headers, existingHeaders);
+    }
+
+    // Add SKELCAD auth headers (tenant/actor context)
+    // Uses injected auth context provider (see ADR-0001)
+    // In dev mode, use default tenant if no user is logged in
+    const { userId } = authContextProvider();
+    const DEV_TENANT_ID = 'dev-user';
+    headers['x-tenant-id'] = userId || DEV_TENANT_ID;
+    headers['x-actor-id'] = userId || DEV_TENANT_ID;
+
     try {
       const response = await fetch(url, {
         ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...options.headers,
-        },
+        headers,
         signal: controller.signal,
       });
 

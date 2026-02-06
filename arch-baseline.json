@@ -1,5 +1,5 @@
 {
-  "date": "2026-02-06T11:59:30.360Z",
+  "date": "2026-02-06T12:34:24.598Z",
   "files": [
     {
       "file": "src/stores/projectStore.ts",
@@ -23,6 +23,6 @@
     }
   ],
   "totalMonolithLines": 11469,
-  "violations": 1,
+  "violations": 0,
   "getStateCalls": 8
 }
