@@ -4,8 +4,19 @@
  * Global setup for all tests.
  */
 
-import { expect } from 'vitest';
+import { vi, expect } from 'vitest';
 import * as THREE from 'three';
+
+// Mock sharp module (used by @xenova/transformers, not needed for unit tests)
+vi.mock('sharp', () => ({
+  default: vi.fn(),
+}));
+
+// Mock @xenova/transformers to avoid native dependencies
+vi.mock('@xenova/transformers', () => ({
+  pipeline: vi.fn(),
+  env: { allowLocalModels: true },
+}));
 
 // Extend expect with custom matchers
 expect.extend({

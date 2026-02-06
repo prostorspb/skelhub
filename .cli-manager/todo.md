@@ -48,27 +48,35 @@
 
 ## EP02 - Safety Net (Sprint 2-3)
 
-- [ ] @claude Characterization tests для graph-операций #priority:critical
-  - [ ] tests/unit/stores/projectStore.graph.test.ts
-  - [ ] Покрыть add/delete/move node/edge
-  - [ ] Проверить инварианты целостности графа
+- [x] @claude Characterization tests для graph-операций #priority:critical #completed:2026-02-06
+  - [x] tests/unit/stores/projectStore.graph.test.ts (25 tests)
+  - [x] Покрыть add/delete/move node/edge
+  - [x] Проверить инварианты целостности графа
 
-- [ ] @claude Characterization tests для fillet/reinforcement #priority:critical
-  - [ ] tests/unit/stores/projectStore.geometry.test.ts
-  - [ ] Покрыть applyFillet, applyFilletBetweenEdges
-  - [ ] Golden-снимки количества сущностей до/после
+- [x] @claude Characterization tests для fillet/reinforcement #priority:critical #completed:2026-02-06
+  - [x] tests/unit/stores/projectStore.geometry.test.ts (13 tests)
+  - [x] Покрыть applyFillet, applyFilletBetweenEdges
+  - [x] Golden-снимки количества сущностей до/после
+  - [x] Зафиксировано: L-corner создаёт 2 arcs (не 1)
 
-- [ ] @claude Contract tests import/export/NPrint #priority:high
-  - [ ] tests/unit/services/nprint.contract.test.ts
-  - [ ] Round-trip .nprint не теряет обязательные поля
-  - [ ] JSON import/export обратно совместим
+- [x] @claude Contract tests import/export/NPrint #priority:high #completed:2026-02-06
+  - [x] tests/unit/services/nprint.contract.test.ts (19 tests)
+  - [x] Round-trip .nprint не теряет обязательные поля
+  - [x] JSON import/export обратно совместим
 
 - [ ] @claude Test harness для packages/engine #priority:medium
   - [ ] packages/engine/vitest.config.ts
   - [ ] Smoke-тесты store/context
 
-- [ ] @claude Coverage rules расширены на stores #priority:medium
-  - [ ] Обновить vitest.config.ts — добавить stores/**
+- [x] @claude Coverage rules расширены на stores #priority:medium #completed:2026-02-06
+  - [x] Обновить vitest.config.ts — добавить stores/**
+
+## EP02 Status: 80% Complete
+
+**Результаты:**
+- 57 новых characterization tests (38 stores + 19 nprint)
+- Зафиксировано реальное поведение fillet
+- Mock для sharp/@xenova/transformers добавлен
 
 ## EP03 - Canonical Types (Sprint 3-4)
 

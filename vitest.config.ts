@@ -12,7 +12,11 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['src/services/**/*.ts', 'src/utils/**/*.ts'],
+      include: [
+        'src/services/**/*.ts',
+        'src/utils/**/*.ts',
+        'src/stores/**/*.ts',  // Added for EP02 Safety Net
+      ],
       exclude: ['**/*.d.ts', '**/*.test.ts'],
     },
 
