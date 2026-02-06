@@ -1,28 +1,54 @@
 {
-  "date": "2026-02-06T18:30:24.618Z",
-  "files": [
-    {
-      "file": "src/stores/projectStore.ts",
-      "lines": 256,
-      "funcs": 30
-    },
-    {
-      "file": "src/stores/uiStore.ts",
-      "lines": 132,
-      "funcs": 7
-    },
-    {
-      "file": "src/components/admin/MaterialsTab.tsx",
-      "lines": 397,
-      "funcs": 2
-    },
-    {
-      "file": "src/services/materialsService.ts",
-      "lines": 22,
-      "funcs": 0
-    }
-  ],
-  "totalMonolithLines": 807,
-  "violations": 0,
-  "getStateCalls": 4
+  "timestamp": "2026-02-06T19:48:51.756Z",
+  "summary": {
+    "fileCount": 268,
+    "violationCount": 0,
+    "cycleCount": 0
+  },
+  "layers": {
+    "components": 133,
+    "hooks": 4,
+    "stores": 47,
+    "services": 61,
+    "utils": 6,
+    "types": 8,
+    "constants": 2,
+    "config": 1,
+    "locales": 1,
+    "data": 1
+  },
+  "edges": {
+    "components->stores": 178,
+    "components->components": 98,
+    "components->types": 65,
+    "components->constants": 2,
+    "components->services": 42,
+    "components->utils": 11,
+    "components->hooks": 3,
+    "components->config": 1,
+    "data->types": 1,
+    "data->utils": 1,
+    "hooks->stores": 5,
+    "hooks->types": 2,
+    "hooks->utils": 2,
+    "hooks->services": 1,
+    "hooks->locales": 1,
+    "locales->constants": 1,
+    "services->services": 50,
+    "services->types": 57,
+    "services->utils": 2,
+    "services->data": 1,
+    "stores->services": 20,
+    "stores->types": 13,
+    "stores->stores": 44,
+    "stores->locales": 4,
+    "stores->constants": 1,
+    "stores->utils": 3,
+    "types->types": 7,
+    "utils->types": 4,
+    "utils->utils": 1,
+    "utils->stores": 3
+  },
+  "violations": [],
+  "cycles": []
 }

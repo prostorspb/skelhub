@@ -2,14 +2,42 @@
  * DraggableNode
  *
  * Node mesh with drag support for repositioning.
- * Dragging works on XZ plane (horizontal).
+ * Dragging works on the current draw plane (XZ, XY, or YZ).
  */
 
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useMemo } from 'react';
 import { ThreeEvent, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useUIStore, useProjectStore } from '../../stores';
-import type { Node, Vector3 } from '../../types';
+import { useShallow } from 'zustand/react/shallow';
+import { useUIStore, type DrawPlane } from '../../stores/uiStore';
+import { useProjectStore } from '../../stores/projectStore';
+import type { Node, Vector3, FrameLayer } from '../../types';
+
+// Reusable objects to avoid GC pressure
+const _raycaster = new THREE.Raycaster();
+const _mouse = new THREE.Vector2();
+const _intersection = new THREE.Vector3();
+
+// Layer colors for skeleton visualization
+const LAYER_COLORS: Record<FrameLayer, string> = {
+  skeleton: '#ff6b6b',  // Red for spine
+  bridge: '#ffd93d',    // Yellow for ribs
+  shell: '#ef4444',     // Red for shell (default node color)
+};
+
+// Plane normals for dragging
+const PLANE_NORMALS: Record<DrawPlane, THREE.Vector3> = {
+  XZ: new THREE.Vector3(0, 1, 0),
+  XY: new THREE.Vector3(0, 0, 1),
+  YZ: new THREE.Vector3(1, 0, 0),
+};
+
+// Which axes to snap for each plane
+const SNAP_AXES: Record<DrawPlane, [number, number, number]> = {
+  XZ: [1, 0, 1],
+  XY: [1, 1, 0],
+  YZ: [0, 1, 1],
+};
 
 interface DraggableNodeProps {
   node: Node;
@@ -23,32 +51,85 @@ export function DraggableNode({ node }: DraggableNodeProps) {
 
   const { camera, gl } = useThree();
 
-  const selection = useUIStore((s) => s.selection);
-  const setSelection = useUIStore((s) => s.setSelection);
-  const clearSelection = useUIStore((s) => s.clearSelection);
-  const setFocusTarget = useUIStore((s) => s.setFocusTarget);
-  const highlightedNodeIds = useUIStore((s) => s.highlightedNodeIds);
-  const activeTool = useUIStore((s) => s.activeTool);
-  const activeModule = useUIStore((s) => s.activeModule);
-  const gridSnap = useUIStore((s) => s.gridSnap);
-  const activeProfileId = useUIStore((s) => s.activeProfileId);
+  // Combined UI store selector with shallow comparison
+  const {
+    selection,
+    setSelection,
+    clearSelection,
+    highlightedNodeIds,
+    activeTool,
+    activeModule,
+    gridSnap,
+    activeProfileId,
+    drawPlane,
+    isManipulatorHovered,
+    filletRadius,
+  } = useUIStore(
+    useShallow((s) => ({
+      selection: s.selection,
+      setSelection: s.setSelection,
+      clearSelection: s.clearSelection,
+      highlightedNodeIds: s.highlightedNodeIds,
+      activeTool: s.activeTool,
+      activeModule: s.activeModule,
+      gridSnap: s.gridSnap,
+      activeProfileId: s.activeProfileId,
+      drawPlane: s.drawPlane,
+      isManipulatorHovered: s.isManipulatorHovered,
+      filletRadius: s.filletRadius,
+    }))
+  );
 
-  const connectorConfig = useProjectStore((s) => s.connectorConfig);
-  const connectors = useProjectStore((s) => s.connectors);
-  const addEdge = useProjectStore((s) => s.addEdge);
-  const deleteNode = useProjectStore((s) => s.deleteNode);
-  const moveNode = useProjectStore((s) => s.moveNode);
-  const profiles = useProjectStore((s) => s.profiles);
+  // Get snap axes for current plane
+  const snapAxes = useMemo(() => SNAP_AXES[drawPlane], [drawPlane]);
+
+  // Combined project store selector with shallow comparison
+  const {
+    connectors,
+    nodes,
+    addEdge,
+    deleteNode,
+    moveNode,
+    profiles,
+    applyFillet,
+  } = useProjectStore(
+    useShallow((s) => ({
+      connectors: s.connectors,
+      nodes: s.nodes,
+      addEdge: s.addEdge,
+      deleteNode: s.deleteNode,
+      moveNode: s.moveNode,
+      profiles: s.profiles,
+      applyFillet: s.applyFillet,
+    }))
+  );
 
   const isSelected = selection?.type === 'node' && selection.id === node.id;
+
+  // Check if click would be in manipulator zone of currently selected node
+  const isInSelectedNodeManipulatorZone = useMemo(() => {
+    if (!selection || selection.type !== 'node' || selection.id === node.id) {
+      return false;
+    }
+    const selectedNode = nodes[selection.id];
+    if (!selectedNode) return false;
+
+    const thisPos = new THREE.Vector3(...node.position);
+    const selectedPos = new THREE.Vector3(...selectedNode.position);
+    const distance = thisPos.distanceTo(selectedPos);
+    // If this node is within manipulator zone of selected node
+    return distance < 120;
+  }, [selection, nodes, node.id, node.position]);
   const isHighlighted = highlightedNodeIds.includes(node.id);
   const hasConnector = Object.values(connectors).some((c) =>
     c.nodeIds.includes(node.id)
   );
 
-  // In frame mode: small dots (2mm radius), in other modes: connector size
+  // In frame mode: visible dots; in builder/studio: invisible (ConnectorMesh handles visualization)
   const isFrameMode = activeModule === 'frame';
-  const size = isFrameMode ? 2 : connectorConfig.coreConfig.size / 2;
+  const showVisual = isFrameMode; // Only show dot in frame mode
+  const visualSize = 4; // Small dot (4mm radius)
+  const hitboxSize = 8; // Larger hitbox for easier clicking
 
   // Get profile ID (active or first available)
   const getProfileId = (): string => {
@@ -59,45 +140,49 @@ export function DraggableNode({ node }: DraggableNodeProps) {
     return profileList.length > 0 ? profileList[0].id : 'default';
   };
 
-  // Snap position to grid
+  // Snap position to grid (only on active plane axes)
   const snapToGrid = useCallback((pos: THREE.Vector3): Vector3 => {
     if (gridSnap <= 0) {
       return [pos.x, pos.y, pos.z];
     }
+    const [snapX, snapY, snapZ] = snapAxes;
     return [
-      Math.round(pos.x / gridSnap) * gridSnap,
-      Math.round(pos.y / gridSnap) * gridSnap,
-      Math.round(pos.z / gridSnap) * gridSnap,
+      snapX ? Math.round(pos.x / gridSnap) * gridSnap : pos.x,
+      snapY ? Math.round(pos.y / gridSnap) * gridSnap : pos.y,
+      snapZ ? Math.round(pos.z / gridSnap) * gridSnap : pos.z,
     ];
-  }, [gridSnap]);
+  }, [gridSnap, snapAxes]);
 
   // Get intersection point with drag plane
   const getIntersectionPoint = useCallback((e: ThreeEvent<PointerEvent>): THREE.Vector3 | null => {
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2(
+    _mouse.set(
       (e.nativeEvent.clientX / gl.domElement.clientWidth) * 2 - 1,
       -(e.nativeEvent.clientY / gl.domElement.clientHeight) * 2 + 1
     );
-    raycaster.setFromCamera(mouse, camera);
+    _raycaster.setFromCamera(_mouse, camera);
 
-    const intersection = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(dragPlaneRef.current, intersection)) {
-      return intersection;
+    if (_raycaster.ray.intersectPlane(dragPlaneRef.current, _intersection)) {
+      return _intersection.clone();
     }
     return null;
   }, [camera, gl]);
+
+  // Get layer-specific base color
+  const nodeLayer = node.layer || 'shell';
+  const layerColor = LAYER_COLORS[nodeLayer];
 
   // Color based on state, tool, and mode
   const getColor = () => {
     if (isDragging) return '#10b981'; // Emerald when dragging
     if (activeTool === 'delete' && hovered) return '#ef4444';
+    if (activeTool === 'fillet' && hovered) return '#22c55e'; // Green for fillet preview
     if (isSelected) return '#3b82f6';
     if (isHighlighted) return '#22c55e';
 
-    // In frame mode: red dots by default
+    // In frame mode: layer-specific colors
     if (isFrameMode) {
       if (hovered) return '#f59e0b';
-      return '#ef4444'; // Red
+      return layerColor; // Use layer color instead of always red
     }
 
     if (hasConnector) return '#8b5cf6';
@@ -109,15 +194,27 @@ export function DraggableNode({ node }: DraggableNodeProps) {
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
 
+    // Ignore if cursor is over manipulator or this node is in manipulator zone of selected node
+    if (isManipulatorHovered || isInSelectedNodeManipulatorZone) {
+      return;
+    }
+
+    // In Builder mode - only selection, no dragging
+    if (activeModule === 'builder') {
+      setSelection({ type: 'node', id: node.id });
+      return;
+    }
+
     if (activeTool === 'select') {
       setSelection({ type: 'node', id: node.id });
 
-      // Start drag
+      // Start drag (only in Frame mode)
       setIsDragging(true);
 
-      // Set drag plane at node's Y level
+      // Set drag plane based on current draw plane
+      const planeNormal = PLANE_NORMALS[drawPlane].clone();
       dragPlaneRef.current.setFromNormalAndCoplanarPoint(
-        new THREE.Vector3(0, 1, 0),
+        planeNormal,
         new THREE.Vector3(...node.position)
       );
 
@@ -132,6 +229,9 @@ export function DraggableNode({ node }: DraggableNodeProps) {
     } else if (activeTool === 'delete') {
       deleteNode(node.id);
       clearSelection();
+    } else if (activeTool === 'fillet') {
+      // Apply fillet to all edges at this node
+      applyFillet(node.id, filletRadius);
     }
   };
 
@@ -160,44 +260,94 @@ export function DraggableNode({ node }: DraggableNodeProps) {
     if (activeTool === 'select' && hovered) return 'grab';
     if (activeTool === 'delete') return 'pointer';
     if (activeTool === 'draw') return 'crosshair';
+    if (activeTool === 'fillet') return 'pointer';
     return 'pointer';
   };
 
-  // Handle double-click to open editor
-  const handleDoubleClick = (e: ThreeEvent<MouseEvent>) => {
+  // Handle click - ensure selection persists
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
+    // Ignore if cursor is over manipulator or in manipulator zone
+    if (isManipulatorHovered || isInSelectedNodeManipulatorZone) {
+      return;
+    }
+    // Re-set selection on click to ensure it persists after pointer events
     if (activeTool === 'select') {
-      setFocusTarget({ type: 'node', id: node.id });
+      setSelection({ type: 'node', id: node.id });
     }
   };
 
+  // Handle double-click to open editor
+  // Temporarily disabled due to crash - TODO: investigate
+  const handleDoubleClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    // Disabled for now
+    // if (activeTool === 'select') {
+    //   setFocusTarget({ type: 'node', id: node.id });
+    // }
+  };
+
   return (
-    <mesh
-      ref={meshRef}
-      position={node.position}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onDoubleClick={handleDoubleClick}
-      onPointerOver={() => {
-        setHovered(true);
-        document.body.style.cursor = getCursor();
-      }}
-      onPointerOut={() => {
-        if (!isDragging) {
-          setHovered(false);
-          document.body.style.cursor = 'auto';
-        }
-      }}
-    >
-      <sphereGeometry args={[size, 16, 16]} />
-      <meshStandardMaterial
-        color={getColor()}
-        roughness={isFrameMode ? 0.8 : 0.4}
-        metalness={isFrameMode ? 0.1 : 0.3}
-        transparent={false}
-        opacity={1}
-      />
-    </mesh>
+    <group position={node.position}>
+      {/* Visual sphere - only visible in frame mode */}
+      {showVisual && (
+        <mesh ref={meshRef}>
+          <sphereGeometry args={[visualSize, 16, 16]} />
+          <meshStandardMaterial
+            color={getColor()}
+            roughness={0.8}
+            metalness={0.1}
+          />
+        </mesh>
+      )}
+
+      {/* Invisible hitbox for reliable clicking (larger than visual) */}
+      {isFrameMode && (
+        <mesh
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          onPointerOver={() => {
+            setHovered(true);
+            document.body.style.cursor = getCursor();
+          }}
+          onPointerOut={() => {
+            if (!isDragging) {
+              setHovered(false);
+              document.body.style.cursor = 'auto';
+            }
+          }}
+        >
+          <sphereGeometry args={[hitboxSize, 8, 8]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
+
+      {/* Non-frame mode: use visual mesh for events */}
+      {!isFrameMode && (
+        <mesh
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onClick={handleClick}
+          onDoubleClick={handleDoubleClick}
+          onPointerOver={() => {
+            setHovered(true);
+            document.body.style.cursor = getCursor();
+          }}
+          onPointerOut={() => {
+            if (!isDragging) {
+              setHovered(false);
+              document.body.style.cursor = 'auto';
+            }
+          }}
+        >
+          <sphereGeometry args={[visualSize, 16, 16]} />
+          <meshBasicMaterial transparent opacity={0} />
+        </mesh>
+      )}
+    </group>
   );
 }

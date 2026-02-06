@@ -82,8 +82,16 @@ export const useProjectStore = create<ProjectStore>()(
           constructionLines: state.constructionLines,
           referencePoints: state.referencePoints,
         }),
+        // Optimized equality: shallow reference comparison instead of JSON.stringify
+        // Works because Zustand uses immutable updates (new object = changed)
         equality: (pastState, currentState) =>
-          JSON.stringify(pastState) === JSON.stringify(currentState),
+          pastState.nodes === currentState.nodes &&
+          pastState.edges === currentState.edges &&
+          pastState.arcEdges === currentState.arcEdges &&
+          pastState.panels === currentState.panels &&
+          pastState.constraints === currentState.constraints &&
+          pastState.constructionLines === currentState.constructionLines &&
+          pastState.referencePoints === currentState.referencePoints,
       }
     ),
     {

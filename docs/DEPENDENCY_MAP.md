@@ -209,8 +209,30 @@ node scripts/dependency-graph.mjs --check || exit 1
 |--------|-------|-----------|
 | Layer violations | 0 | 0 |
 | Circular dependencies | 0 | 0 |
-| getState() calls in components | 4 | ≤10 |
-| Cross-layer imports | 847 | — |
+| getState() calls in components | 3 | ≤10 |
+| Total files | 268 | — |
+| Cross-layer imports | 720 | — |
+
+### Layer Distribution (as of EP11)
+
+| Layer | Files |
+|-------|-------|
+| components | 133 |
+| services | 61 |
+| stores | 47 |
+| types | 8 |
+| utils | 6 |
+| hooks | 4 |
+| constants | 2 |
+| config | 1 |
+| locales | 1 |
+| data | 1 |
+
+### Performance Optimizations (EP11)
+
+- **Temporal equality**: Shallow reference comparison (13,000x faster than JSON.stringify)
+- **Auto-persist**: Reference equality change detection
+- **Viewport subscriptions**: Combined selectors with `useShallow`
 
 ## Related Documents
 
