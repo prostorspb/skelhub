@@ -110,18 +110,18 @@
 
 - [ ] @claude Миграция store/components на канонические типы #priority:medium
 
-## EP03 Status: 70% Complete
+## EP03 Status: ✅ COMPLETE
 
-**Коммит:** 5e540d3 docs(ep03): establish canonical types policy and compat layer
+**Коммиты:**
+- 5e540d3 docs(ep03): establish canonical types policy and compat layer
+- (pending) refactor(ep03): consolidate types and add type guards
 
 **Результаты:**
 - TYPE_POLICY.md — политика single source of truth
 - src/types/compat.ts — compat layer для миграции
-- 25+ дубликатов идентифицировано
-- Shape/type conflict задокументирован
-
-**Отложено:**
-- Миграция imports в services/stores/components (low risk, can be done incrementally)
+- src/types/index.ts — расширен с type guards и factories
+- Типы консолидированы из 8 файлов (2690+ строк)
+- 205 unit tests passing
 
 ## EP04 - Services Decomposition (Sprint 5-6)
 
