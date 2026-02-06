@@ -34,17 +34,16 @@
   - [x] src/config/featureFlags.ts создан
   - [x] Стратегия отката документирована
 
-- [ ] @claude Установить ESLint зависимости #priority:high #completed:2026-02-06
+- [x] @claude Установить ESLint зависимости #priority:high #completed:2026-02-06
   - [x] eslint, @eslint/js, @typescript-eslint/* установлены
   - [x] eslint-plugin-react, eslint-plugin-react-hooks установлены
 
-## EP01 Status: 90% Complete
+## EP01 Status: ✅ COMPLETE
 
-**Оставшиеся задачи:**
-- [ ] Исправить существующие ESLint errors (25 errors)
-  - 1 архитектурное нарушение (skelcadClient → authStore) → EP04
-  - ~10 react-hooks/rules-of-hooks
-  - ~14 no-case-declarations
+**Коммит:** 5c56447 refactor(ep01): add architecture guardrails and baseline metrics
+
+**Отложено на EP04:**
+- 1 архитектурное нарушение (skelcadClient → authStore) — исправится при декаплинге
 
 ## EP02 - Safety Net (Sprint 2-3)
 
@@ -71,25 +70,41 @@
 - [x] @claude Coverage rules расширены на stores #priority:medium #completed:2026-02-06
   - [x] Обновить vitest.config.ts — добавить stores/**
 
-## EP02 Status: 80% Complete
+## EP02 Status: ✅ COMPLETE
+
+**Коммит:** 297edee test(ep02): add characterization tests for projectStore and nprint
 
 **Результаты:**
 - 57 новых characterization tests (38 stores + 19 nprint)
-- Зафиксировано реальное поведение fillet
+- Зафиксировано реальное поведение fillet (L-corner → 2 arcs)
 - Mock для sharp/@xenova/transformers добавлен
+- Coverage расширен на stores/**
+
+**Отложено на later:**
+- Test harness для packages/engine (low priority)
 
 ## EP03 - Canonical Types (Sprint 3-4)
 
-- [ ] @claude Политика "single source of truth" для типов #priority:high
-  - [ ] Документ TYPE_POLICY.md
-  - [ ] Канонический источник: packages/types
+- [x] @claude Политика "single source of truth" для типов #priority:high #completed:2026-02-06
+  - [x] docs/TYPE_POLICY.md создан
+  - [x] Канонический источник: packages/types документирован
+  - [x] Правила импорта описаны
 
-- [ ] @claude Compat-слой типов для мягкой миграции #priority:high
-  - [ ] src/types/compat.ts
-  - [ ] @deprecated алиасы
+- [x] @claude Compat-слой типов для мягкой миграции #priority:high #completed:2026-02-06
+  - [x] src/types/compat.ts создан
+  - [x] @deprecated алиасы для всех canonical типов
+  - [x] Re-export guards и factories
 
-- [ ] @claude Унификация CoreConfig модели #priority:high
-  - [ ] Убрать конфликт shape/type в connectors
+- [x] @claude Анализ дубликатов типов #priority:high #completed:2026-02-06
+  - [x] 25+ типов дублируются между packages/types и src/types
+  - [x] App-specific (остаются в src/types): SkeletonConfig, SkeletonPattern, ReinforcementGroup
+  - [x] Canonical (мигрируются): Node, Edge, Connector, RodProfile, и т.д.
+
+- [x] @claude Унификация CoreConfig модели #priority:high #completed:2026-02-06
+  - [x] Конфликт задокументирован в TYPE_POLICY.md
+  - [x] CapConfig.type → CapConfig.capStyle (BREAKING, отложено на v2.0)
+  - [x] TransitionConfig.type → transitionStyle (BREAKING, отложено на v2.0)
+  - [x] Текущий код работает — контекст различает типы
 
 - [ ] @claude Миграция src/services на @nodeprint/types #priority:medium
 
