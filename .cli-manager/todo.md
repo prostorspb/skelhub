@@ -204,9 +204,60 @@
 - 205 unit tests passing
 - TypeScript компилируется (6 pre-existing errors)
 
-## EP06-EP11 - (Later Sprints)
+## EP06 - UI Store Slices (Sprint 9-10)
 
-Детальные задачи будут добавлены после завершения EP01-EP05.
+- [x] @claude Scaffolding src/stores/ui/* #priority:high #completed:2026-02-06
+  - [x] src/stores/ui/types.ts (315 lines)
+  - [x] src/stores/ui/initialState.ts (155 lines)
+  - [x] src/stores/ui/slices/index.ts (barrel export)
+  - [x] src/stores/ui/index.ts
+
+- [x] @claude Вынос navigation/tool/selection slices #priority:high #completed:2026-02-06
+  - [x] navigationSlice.ts (47 lines)
+  - [x] toolSlice.ts (18 lines)
+  - [x] selectionSlice.ts (24 lines)
+  - [x] cameraSlice.ts (30 lines)
+
+- [x] @claude Вынос preferences/settings slices #priority:high #completed:2026-02-06
+  - [x] preferencesSlice.ts (56 lines)
+  - [x] axisSnapSlice.ts (28 lines)
+  - [x] quickToolbarSlice.ts (30 lines)
+  - [x] cursorSlice.ts (12 lines)
+
+- [x] @claude Вынос tool-specific slices #priority:high #completed:2026-02-06
+  - [x] profileUiSlice.ts (35 lines)
+  - [x] shapeToolSlice.ts (28 lines)
+  - [x] filletUiSlice.ts (38 lines)
+  - [x] reinforceUiSlice.ts (28 lines)
+
+- [x] @claude Вынос AI/import/studio slices #priority:high #completed:2026-02-06
+  - [x] aiFlowSlice.ts (42 lines)
+  - [x] stlImportSlice.ts (18 lines)
+  - [x] manipulatorSlice.ts (12 lines)
+  - [x] constructionSlice.ts (16 lines)
+  - [x] studioSlice.ts (28 lines)
+  - [x] generationSlice.ts (125 lines)
+
+- [x] @claude Интеграция slices в uiStore.ts #priority:medium #completed:2026-02-06
+  - [x] Все 18 слайсов интегрированы
+  - [x] Selectors сохранены
+  - [x] Type re-exports добавлены
+
+## EP06 Status: ✅ COMPLETE
+
+**Коммит:** (pending) refactor(ep06): integrate slices into uiStore facade
+
+**Результаты:**
+- 18 слайсов созданы (629 строк в slices/)
+- uiStore.ts: 1005 → 131 строк (87% сокращение)
+- Total monolith: 7,215 → 6,342 строк
+- Полная обратная совместимость
+- 205 unit tests passing
+- TypeScript компилируется (6 pre-existing errors)
+
+## EP07-EP11 - (Later Sprints)
+
+Детальные задачи будут добавлены после завершения EP06.
 
 ---
 
