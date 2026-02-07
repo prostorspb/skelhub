@@ -7,7 +7,8 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useUIStore, useProjectStore } from '../../stores';
+import { useUIStore } from '../../stores/uiStore';
+import { useProjectStore } from '../../stores/projectStore';
 
 interface Template {
   id: string;

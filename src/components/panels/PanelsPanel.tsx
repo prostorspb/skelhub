@@ -6,7 +6,8 @@
 
 import { useState } from 'react';
 import { Trash2, Plus, Layers, Square } from 'lucide-react';
-import { useProjectStore, useUIStore } from '../../stores';
+import { useProjectStore } from '../../stores/projectStore';
+import { useUIStore } from '../../stores/uiStore';
 import type { PanelMaterial } from '../../types';
 
 const PANEL_COLORS = [

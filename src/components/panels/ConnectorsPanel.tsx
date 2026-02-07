@@ -7,7 +7,8 @@
 
 import { useState } from 'react';
 import { Loader2, Download, Zap, AlertTriangle, Check, ShieldCheck, ShieldAlert } from 'lucide-react';
-import { useProjectStore, useUIStore } from '../../stores';
+import { useProjectStore } from '../../stores/projectStore';
+import { useUIStore } from '../../stores/uiStore';
 import { downloadConnectorSTL, validatePrintability } from '../../services';
 import type { CoreConfig, PrintabilityReport } from '../../types';
 

@@ -1,0 +1,436 @@
+/**
+ * NodePrint Theme System
+ *
+ * Comprehensive CSS variables for consistent theming across the application.
+ * Default theme is light mode with dark mode support via prefers-color-scheme.
+ *
+ * Usage in components:
+ *   background: var(--bg-primary);
+ *   color: var(--text-primary);
+ *   border: 1px solid var(--border-primary);
+ *   box-shadow: var(--shadow-md);
+ */
+
+:root {
+  /* ============================================
+   * BACKGROUNDS
+   * ============================================ */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --bg-overlay: rgba(0, 0, 0, 0.5);
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-active: rgba(0, 0, 0, 0.08);
+  --bg-disabled: #e2e8f0;
+
+  /* Canvas / Viewport specific */
+  --bg-canvas: #e5e7eb;
+  --bg-grid: #d1d5db;
+
+  /* ============================================
+   * TEXT COLORS
+   * ============================================ */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-muted: #94a3b8;
+  --text-disabled: #cbd5e1;
+  --text-inverse: #ffffff;
+  --text-link: #2563eb;
+  --text-link-hover: #1d4ed8;
+
+  /* ============================================
+   * BORDER COLORS
+   * ============================================ */
+  --border-primary: #e2e8f0;
+  --border-secondary: #cbd5e1;
+  --border-tertiary: #94a3b8;
+  --border-focus: #3b82f6;
+  --border-error: #ef4444;
+  --border-success: #22c55e;
+
+  /* ============================================
+   * GLASSMORPHISM
+   * ============================================ */
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-bg-secondary: rgba(255, 255, 255, 0.85);
+  --glass-bg-tertiary: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-backdrop: blur(12px);
+  --glass-backdrop-heavy: blur(20px);
+
+  /* ============================================
+   * SEMANTIC / BRAND COLORS
+   * ============================================ */
+  /* Primary - Blue */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-active: #1d4ed8;
+  --color-primary-light: #dbeafe;
+  --color-primary-dark: #1e40af;
+
+  /* Success - Green */
+  --color-success: #22c55e;
+  --color-success-hover: #16a34a;
+  --color-success-light: #dcfce7;
+  --color-success-dark: #15803d;
+
+  /* Warning - Amber */
+  --color-warning: #f59e0b;
+  --color-warning-hover: #d97706;
+  --color-warning-light: #fef3c7;
+  --color-warning-dark: #b45309;
+
+  /* Error / Danger - Red */
+  --color-error: #ef4444;
+  --color-error-hover: #dc2626;
+  --color-error-light: #fee2e2;
+  --color-error-dark: #b91c1c;
+
+  /* Info - Cyan */
+  --color-info: #06b6d4;
+  --color-info-hover: #0891b2;
+  --color-info-light: #cffafe;
+  --color-info-dark: #0e7490;
+
+  /* Neutral */
+  --color-neutral: #64748b;
+  --color-neutral-hover: #475569;
+  --color-neutral-light: #f1f5f9;
+  --color-neutral-dark: #334155;
+
+  /* ============================================
+   * ACCENT COLORS (for 3D elements, connectors)
+   * ============================================ */
+  --accent-node: #3b82f6;
+  --accent-node-selected: #1d4ed8;
+  --accent-edge: #64748b;
+  --accent-edge-selected: #3b82f6;
+  --accent-connector: #8b5cf6;
+  --accent-connector-selected: #7c3aed;
+  --accent-construction: #f97316;
+  --accent-constraint: #ec4899;
+
+  /* ============================================
+   * SHADOWS
+   * ============================================ */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+
+  /* Colored shadows for elevation */
+  --shadow-primary: 0 4px 14px rgba(59, 130, 246, 0.25);
+  --shadow-success: 0 4px 14px rgba(34, 197, 94, 0.25);
+  --shadow-error: 0 4px 14px rgba(239, 68, 68, 0.25);
+
+  /* ============================================
+   * SPACING (for reference, use Tailwind classes)
+   * ============================================ */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+
+  /* ============================================
+   * BORDER RADIUS
+   * ============================================ */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  /* ============================================
+   * TYPOGRAPHY
+   * ============================================ */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.25rem;    /* 20px */
+  --font-size-2xl: 1.5rem;    /* 24px */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* ============================================
+   * Z-INDEX LAYERS
+   * ============================================ */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-tooltip: 600;
+  --z-toast: 700;
+
+  /* ============================================
+   * TRANSITIONS
+   * ============================================ */
+  --transition-fast: 100ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+  --transition-colors: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  --transition-transform: transform 200ms ease;
+  --transition-opacity: opacity 200ms ease;
+  --transition-all: all 200ms ease;
+
+  /* ============================================
+   * COMPONENT SPECIFIC
+   * ============================================ */
+  /* Toolbar */
+  --toolbar-bg: var(--glass-bg);
+  --toolbar-border: var(--border-primary);
+  --toolbar-shadow: var(--shadow-md);
+  --toolbar-height: 48px;
+
+  /* Sidebar */
+  --sidebar-bg: var(--bg-primary);
+  --sidebar-border: var(--border-primary);
+  --sidebar-width: 280px;
+  --sidebar-width-collapsed: 48px;
+
+  /* Panel */
+  --panel-bg: var(--bg-primary);
+  --panel-border: var(--border-primary);
+  --panel-shadow: var(--shadow-lg);
+  --panel-radius: var(--radius-lg);
+
+  /* Input */
+  --input-bg: var(--bg-primary);
+  --input-border: var(--border-secondary);
+  --input-border-focus: var(--color-primary);
+  --input-placeholder: var(--text-muted);
+
+  /* Button */
+  --button-height-sm: 28px;
+  --button-height-md: 36px;
+  --button-height-lg: 44px;
+
+  /* ============================================
+   * LEGACY COMPATIBILITY
+   * Maps old variable names to new semantic names
+   * ============================================ */
+  --color-bg: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-border: var(--border-primary);
+  --color-text: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+}
+
+/* ============================================
+ * DARK THEME
+ * Activated via prefers-color-scheme media query
+ * ============================================ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Backgrounds */
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    --bg-elevated: #1e293b;
+    --bg-overlay: rgba(0, 0, 0, 0.7);
+    --bg-hover: rgba(255, 255, 255, 0.04);
+    --bg-active: rgba(255, 255, 255, 0.08);
+    --bg-disabled: #334155;
+
+    /* Canvas / Viewport */
+    --bg-canvas: #1a1a2e;
+    --bg-grid: #2d2d44;
+
+    /* Text */
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
+    --text-muted: #64748b;
+    --text-disabled: #475569;
+    --text-inverse: #0f172a;
+    --text-link: #60a5fa;
+    --text-link-hover: #93c5fd;
+
+    /* Borders */
+    --border-primary: #334155;
+    --border-secondary: #475569;
+    --border-tertiary: #64748b;
+
+    /* Glassmorphism */
+    --glass-bg: rgba(15, 23, 42, 0.95);
+    --glass-bg-secondary: rgba(30, 41, 59, 0.9);
+    --glass-bg-tertiary: rgba(51, 65, 85, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.1);
+
+    /* Semantic colors - slightly adjusted for dark mode */
+    --color-primary: #60a5fa;
+    --color-primary-hover: #3b82f6;
+    --color-primary-active: #2563eb;
+    --color-primary-light: #1e3a5f;
+    --color-primary-dark: #93c5fd;
+
+    --color-success: #4ade80;
+    --color-success-hover: #22c55e;
+    --color-success-light: #14532d;
+    --color-success-dark: #86efac;
+
+    --color-warning: #fbbf24;
+    --color-warning-hover: #f59e0b;
+    --color-warning-light: #451a03;
+    --color-warning-dark: #fcd34d;
+
+    --color-error: #f87171;
+    --color-error-hover: #ef4444;
+    --color-error-light: #450a0a;
+    --color-error-dark: #fca5a5;
+
+    --color-info: #22d3ee;
+    --color-info-hover: #06b6d4;
+    --color-info-light: #083344;
+    --color-info-dark: #67e8f9;
+
+    /* Neutral */
+    --color-neutral: #94a3b8;
+    --color-neutral-hover: #cbd5e1;
+    --color-neutral-light: #334155;
+    --color-neutral-dark: #e2e8f0;
+
+    /* Accent colors - adjusted for dark mode visibility */
+    --accent-node: #60a5fa;
+    --accent-node-selected: #93c5fd;
+    --accent-edge: #94a3b8;
+    --accent-edge-selected: #60a5fa;
+    --accent-connector: #a78bfa;
+    --accent-connector-selected: #c4b5fd;
+    --accent-construction: #fb923c;
+    --accent-constraint: #f472b6;
+
+    /* Shadows - darker for dark mode */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+
+    /* Colored shadows */
+    --shadow-primary: 0 4px 14px rgba(96, 165, 250, 0.3);
+    --shadow-success: 0 4px 14px rgba(74, 222, 128, 0.3);
+    --shadow-error: 0 4px 14px rgba(248, 113, 113, 0.3);
+  }
+}
+
+/* ============================================
+ * DARK THEME CLASS (for manual toggle)
+ * Apply .dark class to html or body element
+ * ============================================ */
+.dark {
+  /* Backgrounds */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-elevated: #1e293b;
+  --bg-overlay: rgba(0, 0, 0, 0.7);
+  --bg-hover: rgba(255, 255, 255, 0.04);
+  --bg-active: rgba(255, 255, 255, 0.08);
+  --bg-disabled: #334155;
+
+  /* Canvas / Viewport */
+  --bg-canvas: #1a1a2e;
+  --bg-grid: #2d2d44;
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --text-muted: #64748b;
+  --text-disabled: #475569;
+  --text-inverse: #0f172a;
+  --text-link: #60a5fa;
+  --text-link-hover: #93c5fd;
+
+  /* Borders */
+  --border-primary: #334155;
+  --border-secondary: #475569;
+  --border-tertiary: #64748b;
+
+  /* Glassmorphism */
+  --glass-bg: rgba(15, 23, 42, 0.95);
+  --glass-bg-secondary: rgba(30, 41, 59, 0.9);
+  --glass-bg-tertiary: rgba(51, 65, 85, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.1);
+
+  /* Semantic colors */
+  --color-primary: #60a5fa;
+  --color-primary-hover: #3b82f6;
+  --color-primary-active: #2563eb;
+  --color-primary-light: #1e3a5f;
+  --color-primary-dark: #93c5fd;
+
+  --color-success: #4ade80;
+  --color-success-hover: #22c55e;
+  --color-success-light: #14532d;
+  --color-success-dark: #86efac;
+
+  --color-warning: #fbbf24;
+  --color-warning-hover: #f59e0b;
+  --color-warning-light: #451a03;
+  --color-warning-dark: #fcd34d;
+
+  --color-error: #f87171;
+  --color-error-hover: #ef4444;
+  --color-error-light: #450a0a;
+  --color-error-dark: #fca5a5;
+
+  --color-info: #22d3ee;
+  --color-info-hover: #06b6d4;
+  --color-info-light: #083344;
+  --color-info-dark: #67e8f9;
+
+  /* Neutral */
+  --color-neutral: #94a3b8;
+  --color-neutral-hover: #cbd5e1;
+  --color-neutral-light: #334155;
+  --color-neutral-dark: #e2e8f0;
+
+  /* Accent colors */
+  --accent-node: #60a5fa;
+  --accent-node-selected: #93c5fd;
+  --accent-edge: #94a3b8;
+  --accent-edge-selected: #60a5fa;
+  --accent-connector: #a78bfa;
+  --accent-connector-selected: #c4b5fd;
+  --accent-construction: #fb923c;
+  --accent-constraint: #f472b6;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+
+  /* Colored shadows */
+  --shadow-primary: 0 4px 14px rgba(96, 165, 250, 0.3);
+  --shadow-success: 0 4px 14px rgba(74, 222, 128, 0.3);
+  --shadow-error: 0 4px 14px rgba(248, 113, 113, 0.3);
+}

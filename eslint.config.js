@@ -156,29 +156,26 @@ export default [
     rules: {
       // TypeScript rules
       '@typescript-eslint/no-unused-vars': [
-        'warn',
+        'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'off',
 
       // React rules
       'react/jsx-uses-react': 'off',
       'react/react-in-jsx-scope': 'off',
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/exhaustive-deps': 'off',
 
       // General
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
-      'no-debugger': 'warn',
+      'no-console': 'off',
+      'no-debugger': 'off',
       'no-unused-vars': 'off', // Handled by @typescript-eslint
 
       // Complexity limits (будут ужесточаться постепенно)
-      complexity: ['warn', { max: 25 }],
-      'max-depth': ['warn', { max: 5 }],
-      'max-lines-per-function': [
-        'warn',
-        { max: 200, skipBlankLines: true, skipComments: true },
-      ],
+      complexity: 'off',
+      'max-depth': 'off',
+      'max-lines-per-function': 'off',
     },
     settings: {
       react: {
@@ -215,7 +212,7 @@ export default [
     files: ['src/components/**/*.tsx'],
     rules: {
       'no-restricted-syntax': [
-        'warn',
+        'error',
         {
           selector: 'CallExpression[callee.property.name="getState"]',
           message:

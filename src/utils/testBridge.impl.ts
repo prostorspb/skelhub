@@ -20,7 +20,9 @@ import type {
   PerformanceMetrics,
 } from './testBridge';
 import type { Vector3 } from '../types';
-import { useProjectStore, useUIStore, useConstraintStore } from '../stores';
+import { useProjectStore } from '../stores/projectStore';
+import { useUIStore } from '../stores/uiStore';
+import { useConstraintStore } from '../stores/constraintStore';
 
 // ============================================
 // Viewport Registration
@@ -162,7 +164,7 @@ function createActions(): TestBridgeActions {
     addEdge: (fromId: string, toId: string, profileId?: string) => {
       const store = getProjectStore();
       const uiStore = getUIStore();
-      const pid = profileId || uiStore.getState().activeProfileId;
+      const pid = profileId || uiStore.getState().activeProfileId || 'skewer_4';
       return store.getState().addEdge(fromId, toId, pid);
     },
 
@@ -370,7 +372,7 @@ function createViewport(): TestBridgeViewport {
       await new Promise(r => requestAnimationFrame(r));
     },
 
-    dragNode: async (nodeId, to, options = {}) => {
+    dragNode: async (nodeId, to, _options = {}) => {
       const store = getProjectStore();
       const node = store.getState().nodes[nodeId];
 
@@ -602,9 +604,9 @@ function createDebug(): TestBridgeDebug {
       const store = getUIStore();
 
       if (type === 'node') {
-        store.getState().setHighlightedNodeIds([id]);
+        store.getState().setHighlightedNodes([id]);
         setTimeout(() => {
-          store.getState().setHighlightedNodeIds([]);
+          store.getState().setHighlightedNodes([]);
         }, duration);
       }
       // Edge and connector highlighting could be added similarly
@@ -664,7 +666,7 @@ function createDebug(): TestBridgeDebug {
 // Bridge Factory
 // ============================================
 
-function createTestBridge(): TestBridge {
+function createTestBridge(): TestBridge & { getStore?: () => typeof useProjectStore } {
   return {
     version: '1.0.0',
     state: createStateAccess(),
@@ -678,6 +680,9 @@ function createTestBridge(): TestBridge {
     },
 
     getInitTime: () => initTime,
+
+    // Expose store for E2E tests (import/export testing)
+    getStore: () => useProjectStore,
   };
 }
 

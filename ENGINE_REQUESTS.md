@@ -29,15 +29,22 @@
 | [001](engine_requests/REQ-001-stl-export.md) | STL Export | `resolved` | `blocking` | `services/export/src/exporters/stl.rs` |
 | [002](engine_requests/REQ-002-connector-generation.md) | Connector Generation | `resolved` | `blocking` | `services/geometry/src/connectors/` |
 | [003](engine_requests/REQ-003-bom-rod-lengths.md) | BOM with rod lengths | `resolved` | `high` | `services/export/src/exporters/bom.rs` |
-| [004](engine_requests/REQ-004-rod-profiles-library.md) | Rod Profiles Library | `resolved` | `high` | `services/kb/seed/profiles.json` |
+| [004](engine_requests/REQ-004-rod-profiles-library.md) | Rod Profiles Library | `resolved` | `high` | `services/gateway/src/routes/kb.ts` + `services/kb/seed/profiles.json` |
 | [005](engine_requests/REQ-005-printability-validation.md) | Printability Validation | `resolved` | `medium` | `services/geometry/src/connectors/printability.rs` |
+| [010](engine_requests/REQ-010-delete-project.md) | Delete Project | `pending` | `medium` | — |
+| [011](engine_requests/REQ-011-kb-service.md) | KB Service в Docker | `pending` | `medium` | — |
+| [012](engine_requests/REQ-012-connector-generation.md) | Connector Generation REST API | `pending` | `blocking` | — |
+| [013](engine_requests/REQ-013-constraint-solver.md) | Geometric Constraint Solver | `pending` | `medium` | — |
 
 ---
 
 ## Quick Links
 
 ### Pending Requests
-_(нет активных запросов)_
+- [REQ-010: Delete Project](engine_requests/REQ-010-delete-project.md) — для личного кабинета
+- [REQ-011: KB Service](engine_requests/REQ-011-kb-service.md) — для полной библиотеки профилей
+- [REQ-012: Connector Generation REST API](engine_requests/REQ-012-connector-generation.md) — **BLOCKING** для экспорта коннекторов
+- [REQ-013: Constraint Solver](engine_requests/REQ-013-constraint-solver.md) — для параметрического редактирования
 
 ### Resolved
 - [REQ-001: STL Export](engine_requests/REQ-001-stl-export.md)

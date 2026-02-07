@@ -148,4 +148,146 @@ test.describe('Materials Tab Preview (dev mode)', () => {
     await expect(table.locator('td', { hasText: 'Medium (5-12mm)' })).toBeVisible();
     await expect(table.locator('td', { hasText: 'Large (>12mm)' })).toBeVisible();
   });
+
+  // ============================================
+  // Edit/Delete Button Tests
+  // ============================================
+
+  test('should have Edit buttons in Profiles table', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Find edit buttons by title attribute
+    const editButtons = table.locator('button[title="Edit"]');
+    const count = await editButtons.count();
+    expect(count).toBeGreaterThan(0);
+  });
+
+  test('should have Delete buttons in Profiles table', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Find delete buttons by title attribute
+    const deleteButtons = table.locator('button[title="Delete"]');
+    const count = await deleteButtons.count();
+    expect(count).toBeGreaterThan(0);
+  });
+
+  test('should open Edit Profile modal when clicking Edit button', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Click first Edit button
+    const editButton = table.locator('button[title="Edit"]').first();
+    await editButton.click();
+    await page.waitForTimeout(300);
+
+    // Modal should appear with "Edit Profile" title
+    const modalTitle = page.locator('h3', { hasText: 'Edit Profile' });
+    await expect(modalTitle).toBeVisible({ timeout: 5000 });
+
+    // Modal should have form fields
+    await expect(page.locator('label', { hasText: 'Code' })).toBeVisible();
+    await expect(page.locator('label', { hasText: 'Name (EN)' })).toBeVisible();
+    await expect(page.locator('label', { hasText: 'Shape' })).toBeVisible();
+    await expect(page.locator('label', { hasText: 'Form' })).toBeVisible();
+  });
+
+  test('should close Edit Profile modal with X button', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Open modal
+    const editButton = table.locator('button[title="Edit"]').first();
+    await editButton.click();
+    await page.waitForTimeout(300);
+
+    // Modal should be visible
+    const modalTitle = page.locator('h3', { hasText: 'Edit Profile' });
+    await expect(modalTitle).toBeVisible();
+
+    // Click close button (X)
+    const closeButton = page.locator('div.relative.bg-white button').first();
+    await closeButton.click();
+    await page.waitForTimeout(300);
+
+    // Modal should be hidden
+    await expect(modalTitle).toBeHidden();
+  });
+
+  test('should open Delete confirmation modal when clicking Delete button', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Click first Delete button
+    const deleteButton = table.locator('button[title="Delete"]').first();
+    await deleteButton.click();
+    await page.waitForTimeout(300);
+
+    // Modal should appear with "Delete Profile" title
+    const modalTitle = page.locator('h3', { hasText: 'Delete Profile' });
+    await expect(modalTitle).toBeVisible({ timeout: 5000 });
+
+    // Should show warning text
+    await expect(page.locator('text=This action cannot be undone')).toBeVisible();
+
+    // Should have Cancel and Delete buttons
+    await expect(page.locator('button', { hasText: 'Cancel' })).toBeVisible();
+    await expect(page.locator('button', { hasText: 'Delete' }).last()).toBeVisible();
+  });
+
+  test('should close Delete modal with Cancel button', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Open delete modal
+    const deleteButton = table.locator('button[title="Delete"]').first();
+    await deleteButton.click();
+    await page.waitForTimeout(300);
+
+    // Modal should be visible
+    const modalTitle = page.locator('h3', { hasText: 'Delete Profile' });
+    await expect(modalTitle).toBeVisible();
+
+    // Click Cancel button
+    const cancelButton = page.locator('button', { hasText: 'Cancel' });
+    await cancelButton.click();
+    await page.waitForTimeout(300);
+
+    // Modal should be hidden
+    await expect(modalTitle).toBeHidden();
+  });
+
+  test('should have Save button in Edit Profile modal', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Open modal
+    const editButton = table.locator('button[title="Edit"]').first();
+    await editButton.click();
+    await page.waitForTimeout(300);
+
+    // Should have Save button
+    const saveButton = page.locator('button', { hasText: 'Save' });
+    await expect(saveButton).toBeVisible();
+  });
+
+  test('Edit Profile modal should have all form fields filled', async ({ page }) => {
+    const table = page.locator('table').first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+
+    // Open modal
+    const editButton = table.locator('button[title="Edit"]').first();
+    await editButton.click();
+    await page.waitForTimeout(300);
+
+    // Find the modal container
+    const modal = page.locator('div.relative.bg-white');
+    await expect(modal).toBeVisible();
+
+    // Code field should have a value (first input inside modal form)
+    const codeInput = modal.locator('form input').first();
+    const codeValue = await codeInput.inputValue();
+    expect(codeValue.length).toBeGreaterThan(0);
+  });
 });

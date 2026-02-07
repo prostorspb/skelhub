@@ -1,16 +1,13 @@
+/* ============================================
+ * Theme System
+ * Comprehensive CSS variables for theming.
+ * See theme.css for all available variables.
+ * ============================================ */
+@import './theme.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Base styles */
-:root {
-  --color-bg: #1a1a2e;
-  --color-surface: #16213e;
-  --color-border: #0f3460;
-  --color-primary: #e94560;
-  --color-text: #eaeaea;
-  --color-text-muted: #a0a0a0;
-}
 
 * {
   box-sizing: border-box;
@@ -153,3 +150,71 @@ body {
   opacity: 0;
   transition: opacity 200ms ease-out;
 }
+
+/* ============================================
+   SECTION: Keyframe Animations
+   ============================================ */
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ============================================
+   SECTION: Animation Utility Classes
+   ============================================ */
+
+.animate-slide-in-down {
+  animation: slideInDown 300ms ease-out forwards;
+}
+
+.animate-slide-in-up {
+  animation: slideInUp 300ms ease-out forwards;
+}
+
+.animate-fade-scale-in {
+  animation: fadeScaleIn 250ms ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out forwards;
+}
+
+/* Stagger delays for sequential animations */
+.animation-delay-50 { animation-delay: 50ms; }
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-150 { animation-delay: 150ms; }
+.animation-delay-200 { animation-delay: 200ms; }

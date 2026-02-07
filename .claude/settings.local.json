@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm exec tsc:*)",
+      "Bash(reg add:*)",
+      "Bash(powershell:*)"
+    ]
+  }
+}

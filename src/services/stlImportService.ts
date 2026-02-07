@@ -146,6 +146,76 @@ export async function parseSTLFile(file: File): Promise<ParsedMesh> {
 }
 
 /**
+ * Parse STL from ArrayBuffer directly (for Thingi10K models)
+ */
+export function parseSTLBuffer(arrayBuffer: ArrayBuffer): ParsedMesh {
+  const loader = new STLLoader();
+  const geometry = loader.parse(arrayBuffer);
+
+  // Get vertices from geometry
+  const positionAttr = geometry.getAttribute('position');
+  const vertices: THREE.Vector3[] = [];
+  const vertexMap = new Map<string, number>();
+
+  // Extract unique vertices
+  for (let i = 0; i < positionAttr.count; i++) {
+    const x = positionAttr.getX(i);
+    const y = positionAttr.getY(i);
+    const z = positionAttr.getZ(i);
+
+    // Round to avoid floating point issues
+    const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+
+    if (!vertexMap.has(key)) {
+      vertexMap.set(key, vertices.length);
+      vertices.push(new THREE.Vector3(x, y, z));
+    }
+  }
+
+  // Extract edges from triangles
+  const edgeSet = new Set<string>();
+  const edges: Array<[number, number]> = [];
+
+  for (let i = 0; i < positionAttr.count; i += 3) {
+    const indices: number[] = [];
+
+    for (let j = 0; j < 3; j++) {
+      const x = positionAttr.getX(i + j);
+      const y = positionAttr.getY(i + j);
+      const z = positionAttr.getZ(i + j);
+      const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+      indices.push(vertexMap.get(key)!);
+    }
+
+    // Add edges of triangle
+    const triEdges: Array<[number, number]> = [
+      [indices[0], indices[1]],
+      [indices[1], indices[2]],
+      [indices[2], indices[0]],
+    ];
+
+    for (const [a, b] of triEdges) {
+      const edgeKey = a < b ? `${a}-${b}` : `${b}-${a}`;
+      if (!edgeSet.has(edgeKey)) {
+        edgeSet.add(edgeKey);
+        edges.push([Math.min(a, b), Math.max(a, b)]);
+      }
+    }
+  }
+
+  // Calculate bounding box
+  const boundingBox = new THREE.Box3();
+  vertices.forEach((v) => boundingBox.expandByPoint(v));
+
+  return {
+    vertices,
+    edges,
+    boundingBox,
+    originalVertexCount: positionAttr.count,
+  };
+}
+
+/**
  * Scale mesh to fit target dimension (largest axis)
  * Preserves proportions
  */

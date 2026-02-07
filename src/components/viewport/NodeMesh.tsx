@@ -8,7 +8,8 @@
 import { useRef, useState } from 'react';
 import { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useUIStore, useProjectStore } from '../../stores';
+import { useUIStore } from '../../stores/uiStore';
+import { useProjectStore } from '../../stores/projectStore';
 import type { Node } from '../../types';
 
 interface NodeMeshProps {

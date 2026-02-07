@@ -5,7 +5,7 @@
  * Glassmorphism style.
  */
 
-import { useUIStore, type CameraView } from '../../stores';
+import { useUIStore, type CameraView } from '../../stores/uiStore';
 
 export function ViewControls() {
   const requestView = useUIStore((s) => s.requestView);

@@ -90,7 +90,7 @@ export async function generateAllConnectors(
       tolerance
     );
     results.push(...responses);
-  } catch (error) {
+  } catch {
     // Fallback: generate one by one if batch fails
     for (const nodeId of nodeIds) {
       try {
@@ -201,11 +201,14 @@ export function determineConnectionType(
  *
  * Nodes within threshold distance are grouped into super-connectors.
  * Engine handles the actual geometry merging.
+ *
+ * @param customThreshold - Override threshold (mm). If not provided, uses 2.5x rod diameter.
  */
 export function detectClusters(
   nodes: Record<string, Node>,
   edges: Record<string, Edge>,
-  profiles: Record<string, RodProfile>
+  profiles: Record<string, RodProfile>,
+  customThreshold?: number
 ): string[][] {
   const unionFind = new Map<string, string>();
   const nodeIds = Object.keys(nodes);
@@ -242,8 +245,8 @@ export function detectClusters(
     const dz = n2.position[2] - n1.position[2];
     const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-    // Threshold: edges shorter than 2.5x rod diameter are internal
-    const threshold = Math.max(profile.outer_diameter * 2.5, 20.0);
+    // Use custom threshold or calculate from rod diameter
+    const threshold = customThreshold ?? Math.max(profile.outer_diameter * 2.5, 20.0);
     if (dist < threshold) {
       union(edge.fromNode, edge.toNode);
     }

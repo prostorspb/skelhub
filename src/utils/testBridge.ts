@@ -42,9 +42,9 @@ export interface TestBridgeState {
     selection: { type: string; id: string } | null;
     drawPlane: 'XZ' | 'XY' | 'YZ';
     gridSnap: number;
-    activeProfileId: string;
+    activeProfileId: string | null;
     showGrid: boolean;
-    language: 'ru' | 'en';
+    language: string;
   };
 
   /**
@@ -73,7 +73,7 @@ export interface TestBridgeActions {
   moveNode: (id: string, position: Vector3) => void;
 
   // Edge operations
-  addEdge: (fromId: string, toId: string, profileId?: string) => string;
+  addEdge: (fromId: string, toId: string, profileId?: string) => string | null;
   deleteEdge: (id: string) => void;
 
   // Project operations

@@ -511,9 +511,10 @@ export function getConnectorPartCount(connector: Connector): number {
     case 'rigid':
     case 'arc':
       return 1;
-    case 'hinge':
+    case 'hinge': {
       const hingeGeom = connector.geometry as HingeConnectorGeometry;
       return hingeGeom.hingeType === 'living' ? 1 : 3;
+    }
     case 'ball':
       return 2;
     default:

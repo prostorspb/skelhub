@@ -3,31 +3,42 @@
  *
  * STL export with quality settings using Engine API.
  * Exports connectors, panels, BOM, and assembly instructions.
+ * Supports NPrint (.nprint) and JSON project formats.
  */
 
 import { useState } from 'react';
-import { Loader2, Package, FileCheck } from 'lucide-react';
-import { useProjectStore, useUIStore } from '../../stores';
+import { Loader2, Package, FileCheck, FileDown, FileArchive } from 'lucide-react';
+import { useProjectStore } from '../../stores/projectStore';
+import { useUIStore } from '../../stores/uiStore';
 import {
-  exportWithProgress,
+  exportWithProgressLocal,
   downloadBlob,
-  generateBOM,
-  formatBOMAsCSV,
   type ExportQuality,
   type ExportProgress,
-} from '../../services';
+  type LocalExportConfig,
+} from '../../services/localExportService';
+import { generateBOMLocal, formatBOMAsCSV } from '../../services/localBomService';
+
+type ProjectExportFormat = 'nprint' | 'json';
 
 export function ExportPanel() {
   const t = useUIStore((s) => s.t);
   const T = t();
+  const language = useUIStore((s) => s.language);
 
   const connectors = useProjectStore((s) => s.connectors);
   const panels = useProjectStore((s) => s.panels);
   const nodes = useProjectStore((s) => s.nodes);
   const edges = useProjectStore((s) => s.edges);
   const profiles = useProjectStore((s) => s.profiles);
-  const snapshotId = useProjectStore((s) => s.snapshotId);
+  const customProfiles = useProjectStore((s) => s.customProfiles);
+  const connectorConfig = useProjectStore((s) => s.connectorConfig);
   const projectName = useProjectStore((s) => s.name);
+  const downloadNPrintFile = useProjectStore((s) => s.downloadNPrintFile);
+  const downloadProjectFile = useProjectStore((s) => s.downloadProjectFile);
+
+  // Combine engine profiles and custom profiles
+  const allProfiles = { ...profiles, ...customProfiles };
 
   const [quality, setQuality] = useState<ExportQuality>('standard');
   const [includeBOM, setIncludeBOM] = useState(true);
@@ -35,6 +46,10 @@ export function ExportPanel() {
   const [includeInstructions, setIncludeInstructions] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
+
+  // Project export format
+  const [projectFormat, setProjectFormat] = useState<ProjectExportFormat>('nprint');
+  const [isExportingProject, setIsExportingProject] = useState(false);
 
   const connectorIds = Object.keys(connectors);
   const panelIds = Object.keys(panels);
@@ -136,41 +151,50 @@ export function ExportPanel() {
     }
 
     lines.push('');
-    lines.push('Generated with NodePrint + SKELCAD Engine');
+    lines.push('Generated with NodePrint');
 
     return lines.join('\n');
   };
 
-  // Handle ZIP export
+  // Handle ZIP export (local, no SKELCAD dependency)
   const handleExportZIP = async () => {
-    if (!snapshotId || !hasConnectors) return;
+    if (!hasConnectors) return;
 
     setIsExporting(true);
     setProgress(null);
 
     try {
-      // Get BOM data if needed
+      // Get BOM data if needed (local calculation)
       let bomData: string | undefined;
       if (includeBOM) {
         try {
-          const bom = await generateBOM(snapshotId);
+          const bom = generateBOMLocal(nodes, edges, allProfiles);
           bomData = formatBOMAsCSV(bom);
         } catch (e) {
           console.warn('BOM generation failed:', e);
         }
       }
 
-      // Export connectors with progress
-      const blob = await exportWithProgress(
-        snapshotId,
-        connectorIds,
+      // Prepare export config from connector config
+      const exportConfig: LocalExportConfig = {
+        coreConfig: connectorConfig.coreConfig,
+        tolerance: connectorConfig.tolerance,
+        wallThickness: connectorConfig.wallThickness,
+        insertionDepth: connectorConfig.insertionDepth,
+        gripLength: connectorConfig.gripLength,
+      };
+
+      // Export connectors with progress (local CSG)
+      const blob = await exportWithProgressLocal(
+        nodes,
+        edges,
+        allProfiles,
+        exportConfig,
         setProgress,
         {
           quality,
           includeBOM,
           bomData,
-          includePanels: includePanels && hasPanels,
-          panelIds: includePanels ? panelIds : [],
           includeInstructions,
           instructions: includeInstructions ? generateInstructions() : undefined,
         }
@@ -186,8 +210,91 @@ export function ExportPanel() {
     }
   };
 
+  // Handle project export (NPrint or JSON)
+  const handleExportProject = async () => {
+    setIsExportingProject(true);
+    try {
+      if (projectFormat === 'nprint') {
+        await downloadNPrintFile();
+      } else {
+        downloadProjectFile();
+      }
+    } catch (error) {
+      console.error('Project export failed:', error);
+    } finally {
+      setIsExportingProject(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
+      {/* Project Export Section */}
+      <div className="pb-4 border-b border-slate-700">
+        <label className="label">
+          {language === 'ru' ? 'Экспорт проекта' : 'Project Export'}
+        </label>
+        <div className="space-y-3">
+          {/* Format Selection */}
+          <div className="grid grid-cols-2 gap-1">
+            <button
+              onClick={() => setProjectFormat('nprint')}
+              className={`
+                py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5
+                ${
+                  projectFormat === 'nprint'
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                }
+              `}
+            >
+              <FileArchive size={12} />
+              .nprint
+            </button>
+            <button
+              onClick={() => setProjectFormat('json')}
+              className={`
+                py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5
+                ${
+                  projectFormat === 'json'
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                }
+              `}
+            >
+              <FileDown size={12} />
+              .json
+            </button>
+          </div>
+
+          {/* Format description */}
+          <p className="text-[10px] text-slate-500">
+            {projectFormat === 'nprint'
+              ? language === 'ru'
+                ? 'Модульный формат с раздельным хранением скелета и расширений'
+                : 'Modular format with separate skeleton and extension layers'
+              : language === 'ru'
+                ? 'Простой JSON для обратной совместимости'
+                : 'Simple JSON for backward compatibility'}
+          </p>
+
+          {/* Export button */}
+          <button
+            onClick={handleExportProject}
+            disabled={isExportingProject || Object.keys(nodes).length === 0}
+            className="btn btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            {isExportingProject ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : projectFormat === 'nprint' ? (
+              <FileArchive size={14} />
+            ) : (
+              <FileDown size={14} />
+            )}
+            {language === 'ru' ? 'Сохранить проект' : 'Save Project'}
+          </button>
+        </div>
+      </div>
+
       {/* Quality Settings */}
       <div>
         <label className="label">{T.export.quality}</label>
@@ -270,7 +377,7 @@ export function ExportPanel() {
       {/* Export Button */}
       <button
         onClick={handleExportZIP}
-        disabled={!snapshotId || !hasConnectors || isExporting}
+        disabled={!hasConnectors || isExporting}
         className="btn btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50"
       >
         {isExporting ? (

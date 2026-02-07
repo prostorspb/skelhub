@@ -1,2 +1,9 @@
 export { StudioMode } from './StudioMode';
 export { StudioOverlay } from './StudioOverlay';
+export { StudioViewport } from './StudioViewport';
+export { ConnectorCarousel } from './ConnectorCarousel';
+export { RodCarousel } from './RodCarousel';
+export { ArcPieceCarousel } from './ArcPieceCarousel';
+export { StatsPanel } from './StatsPanel';
+export { SearchInput } from './SearchInput';
+export { ExportModeDialog } from './ExportModeDialog';

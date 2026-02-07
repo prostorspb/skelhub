@@ -9,7 +9,8 @@ import { useMemo } from 'react';
 import { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Line } from '@react-three/drei';
-import { useUIStore, useProjectStore } from '../../stores';
+import { useUIStore } from '../../stores/uiStore';
+import { useProjectStore } from '../../stores/projectStore';
 import type { Panel } from '../../types';
 
 interface PanelMeshProps {
@@ -33,13 +34,10 @@ export function PanelMesh({ panel }: PanelMeshProps) {
       .map((node) => new THREE.Vector3(...node.position));
   }, [panel.nodeIds, nodes]);
 
-  // Need at least 3 points for a polygon
-  if (positions.length < 3) {
-    return null;
-  }
-
   // Calculate panel geometry
   const geometry = useMemo(() => {
+    if (positions.length < 3) return null;
+
     // Calculate centroid
     const centroid = new THREE.Vector3();
     positions.forEach((p) => centroid.add(p));
@@ -110,6 +108,11 @@ export function PanelMesh({ panel }: PanelMeshProps) {
         return 0.8;
     }
   }, [panel.material.type]);
+
+  // Need at least 3 points for a polygon
+  if (positions.length < 3 || !geometry) {
+    return null;
+  }
 
   // Handle click to select
   const handleClick = (e: ThreeEvent<MouseEvent>) => {

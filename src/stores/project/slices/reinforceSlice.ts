@@ -114,7 +114,7 @@ export const createReinforceSlice: SliceCreator<ReinforceActions> = (set, get) =
       };
     });
 
-    return result;
+    return { ...result, reinforcementId };
   },
 
   updateReinforcement: (reinforcementId, count, diameterStart, diameterEnd, connectRings) => {

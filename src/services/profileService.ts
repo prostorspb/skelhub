@@ -16,6 +16,7 @@
 
 import { getSkelcadClient, SkelcadError } from './skelcadClient';
 import type { RodProfile } from '../types';
+import { IMPERIAL_PROFILES } from '../data/imperialProfiles';
 
 // ============================================
 // Profile Cache
@@ -61,10 +62,19 @@ export async function getProfiles(): Promise<RodProfile[]> {
 
     return profiles;
   } catch (error) {
-    // Fallback to default profiles if Engine unavailable
-    if (error instanceof SkelcadError && error.code === 'CONNECTION_ERROR') {
-      console.warn('Engine unavailable, using default profiles');
-      return getDefaultProfiles();
+    // Fallback to default profiles if Engine unavailable or endpoint not implemented
+    if (error instanceof SkelcadError) {
+      if (error.code === 'CONNECTION_ERROR' || error.code === 'HTTP_ERROR') {
+        console.warn('Engine KB unavailable, using default profiles');
+        const defaults = getDefaultProfiles();
+        // Cache the defaults
+        profileCache = new Map();
+        for (const profile of defaults) {
+          profileCache.set(profile.id, profile);
+        }
+        cacheTimestamp = Date.now();
+        return defaults;
+      }
     }
     throw error;
   }
@@ -228,9 +238,10 @@ export function getProfileShapeIcon(profile: RodProfile): string {
  * Default profiles to use when Engine is unavailable.
  *
  * These match the profiles in SKELCAD KB (REQ-004).
+ * Includes both metric and imperial profiles.
  */
 function getDefaultProfiles(): RodProfile[] {
-  return [
+  const metricProfiles: RodProfile[] = [
     {
       id: 'straw_6',
       name: 'Cocktail Straw',
@@ -334,11 +345,22 @@ function getDefaultProfiles(): RodProfile[] {
       default_connection_type: 'peg',
     },
   ];
+
+  // Combine metric and imperial profiles
+  return [...metricProfiles, ...IMPERIAL_PROFILES];
 }
 
 // ============================================
 // Utility Functions
 // ============================================
+
+/**
+ * Check if profile is an imperial (US) profile.
+ * Imperial profiles have IDs starting with 'imperial_'.
+ */
+export function isImperialProfile(profile: RodProfile): boolean {
+  return profile.id.startsWith('imperial_');
+}
 
 /**
  * Check if profile is a tube (has inner diameter).

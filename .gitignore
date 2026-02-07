@@ -7,11 +7,13 @@ dist/
 # Environment
 .env
 .env.local
+.env.*.local
 
 # IDE
 .idea/
 .vscode/
 *.swp
+*.swo
 
 # OS
 .DS_Store
@@ -19,6 +21,29 @@ Thumbs.db
 
 # Logs
 *.log
+logs/
 
-# Claude Code temporary files
+# Test artifacts
+test-results/
+playwright-report/
+coverage/
+
+# Temporary files
 tmpclaude-*-cwd
+nul
+*.tmp
+
+# Local projects
+projects/
+
+# CAD files
+*.SLDPRT
+*.STEP
+*.stp
+
+# Large AI models and datasets
+public/models/
+src/data/thingi10k-*
+public/data/thingi10k-*
+*.onnx
+*.npy

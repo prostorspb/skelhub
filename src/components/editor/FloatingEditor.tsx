@@ -9,12 +9,15 @@ import { useMemo, useState } from 'react';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { X, Check, Copy } from 'lucide-react';
-import { useUIStore, useProjectStore } from '../../stores';
+import { useUIStore } from '../../stores/uiStore';
+import { useProjectStore } from '../../stores/projectStore';
+import { formatLength, formatDiameter } from '../../utils/units';
 
 export function FloatingEditor() {
   const focusTarget = useUIStore((s) => s.focusTarget);
   const setFocusTarget = useUIStore((s) => s.setFocusTarget);
   const language = useUIStore((s) => s.language);
+  const unitSystem = useUIStore((s) => s.unitSystem);
 
   const nodes = useProjectStore((s) => s.nodes);
   const edges = useProjectStore((s) => s.edges);
@@ -25,10 +28,10 @@ export function FloatingEditor() {
 
   const [localValues, setLocalValues] = useState<Record<string, number | string>>({});
 
-  if (!focusTarget) return null;
-
   // Calculate position based on target type
   const position = useMemo((): [number, number, number] => {
+    if (!focusTarget) return [0, 0, 0];
+
     if (focusTarget.type === 'node') {
       const node = nodes[focusTarget.id];
       if (node) {
@@ -60,6 +63,8 @@ export function FloatingEditor() {
     }
     return [0, 0, 0];
   }, [focusTarget, nodes, edges, panels]);
+
+  if (!focusTarget) return null;
 
   const handleClose = () => {
     setFocusTarget(null);
@@ -154,7 +159,7 @@ export function FloatingEditor() {
           <div className="text-[10px] font-bold text-slate-400 uppercase">
             {language === 'ru' ? 'Длина' : 'Length'}
           </div>
-          <div className="text-lg font-black text-slate-800">{Math.round(length)}mm</div>
+          <div className="text-lg font-black text-slate-800">{formatLength(length, unitSystem)}</div>
         </div>
 
         <div>
@@ -180,7 +185,7 @@ export function FloatingEditor() {
 
         {profile && (
           <div className="text-[10px] text-slate-500">
-            {profile.shape} • {profile.outer_diameter}mm
+            {profile.shape} • {formatDiameter(profile.outer_diameter, unitSystem)}
           </div>
         )}
       </div>

@@ -98,16 +98,16 @@ export function detectAxisSnap(
 /**
  * Get the axis label for a snap result
  */
-export function getAxisLabel(axis: SnapAxis, language: 'en' | 'ru'): string {
+export function getAxisLabel(axis: SnapAxis, language: string): string {
   if (!axis) return '';
 
-  const labels = {
+  const labels: Record<string, Record<string, string>> = {
     X: { en: 'Along X', ru: 'По X' },
     Y: { en: 'Along Y', ru: 'По Y' },
     Z: { en: 'Along Z', ru: 'По Z' },
   };
 
-  return labels[axis][language];
+  return labels[axis][language] || labels[axis].en;
 }
 
 /**

@@ -1,0 +1,2 @@
+thingi10k[clip]
+numpy
